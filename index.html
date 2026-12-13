@@ -1,0 +1,667 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OS 自习室 · 操作系统复习与练习</title>
+<meta name="description" content="从位与字节到进程调度、页面置换和磁盘管理。按知识点学习，用逐步演示、配套题和错题本复习操作系统。">
+<style>
+*{box-sizing:border-box}
+#study{font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft Yahei",sans-serif;color:#202239;background:#f8f9fd;--ink:#202239;--muted:#656b82;--soft:#f1efff;--v:#6750e5;--line:#e6e8f0;--paper:#fff;--bg:#f8f9fd;--good:#108462;--bad:#c14355}
+
+body{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;padding:0;background:transparent;transition:background .18s,transform .18s,box-shadow .18s}
+button:disabled{cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #9280ff;outline-offset:3px}
+svg{vertical-align:middle;flex-shrink:0}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{line-height:1.4}
+h1{font-size:1.85rem}
+h2{font-size:1.4rem}
+h3{font-size:1.12rem}
+p{line-height:1.85}
+small,.muted,.meta{color:var(--muted);font-size:.9rem}
+strong,b,h1,h2,h3{font-weight:700}
+.wrap{width:min(1160px,91%);margin:auto}
+header{background:var(--paper);border-bottom:1px solid var(--line)}
+header .wrap,.row,.line,.brand,nav,nav button,.btn,.iconbtn,.segment,.tag,.stats,.lessonItem,.search,.bannerActions{display:flex;align-items:center}
+.row{gap:10px;flex-wrap:wrap}
+.line{justify-content:space-between;gap:15px}
+header .wrap{height:76px;gap:clamp(20px,5vw,78px)}
+.brand{font-weight:800;font-size:1.34rem;gap:9px;letter-spacing:-.5px;white-space:nowrap}
+.brand svg{width:38px}
+nav{height:100%;gap:clamp(14px,2.5vw,40px)}
+nav button{height:100%;position:relative;font-weight:550;color:var(--muted);gap:8px;white-space:nowrap}
+nav button.active,nav button:hover,.back:hover,.textbtn{color:var(--v)}
+nav button.active:after{content:"";position:absolute;bottom:0;height:3px;background:var(--v);left:0;right:0;border-radius:4px}
+.tools{margin-left:auto;display:flex;align-items:center;gap:18px}
+.search{background:var(--bg);color:var(--muted);height:40px;width:188px;gap:9px;border-radius:12px;padding:0 12px;font-size:.88rem;border:1px solid var(--line)}
+kbd{margin-left:auto;background:var(--paper);border:1px solid var(--line);border-radius:5px;width:20px;line-height:20px}
+.iconbtn{justify-content:center;width:40px;height:40px;border-radius:50%;color:var(--muted)}
+.iconbtn:hover,.search:hover,.back:hover,.lessonItem:hover{background:var(--soft)}
+main{padding:32px 0 28px}
+.hero{position:relative;overflow:hidden;border-radius:25px;background:linear-gradient(108deg,#f0edff 0%,#ece8ff 43%,#e2deff 100%);border:1px solid #e4dfff;isolation:isolate}
+.hero:before{content:"";position:absolute;inset:0;background-image:linear-gradient(#fff7 1px,transparent 1px),linear-gradient(90deg,#fff7 1px,transparent 1px);background-size:30px 30px;mask-image:linear-gradient(95deg,transparent 26%,#000 90%);z-index:-2}
+.art{position:absolute;width:49%;height:96%;right:2%;bottom:0;z-index:-1}
+.herotext{padding:38px 4.3% 40px;max-width:53%;color:#262043}
+.herotext h1{font-size:clamp(1.8rem,3vw,2.22rem);letter-spacing:-.8px}
+.herotext .line{font-size:.94rem;margin:18px 0 9px;color:#575370}
+.herotext .line strong{color:#6049d1}
+.herotext .bar{height:9px;background:#d9d3f7}
+.herotext .meter{max-width:380px}
+.bar{border-radius:20px;background:var(--line);height:6px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--c,var(--v));border-radius:20px}
+.bannerActions{margin-top:26px;gap:14px}
+.btn,.tag{display:inline-flex;gap:8px;justify-content:center;border-radius:12px;background:var(--paper);border:1px solid var(--line);font-weight:600;font-size:.95rem;padding:10px 19px;min-height:44px}
+.btn.primary{background:#6750e5;color:white;border-color:transparent;box-shadow:0 4px 10px #4d36b921}
+.hero .btn{padding:11px 23px;min-height:47px}
+.hero .btn:not(.primary){color:#50458e;background:#ffffffed;border-color:#ded7fa}
+.btn:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 4px 14px #50448420}
+.btn.primary:hover:not(:disabled){background:#5742d2}
+.btn:disabled{opacity:.5}
+.sectionhead{margin:32px 0 18px}
+.segment{padding:4px;border:1px solid var(--line);background:#eef0f6;border-radius:11px;gap:2px}
+.segment button{padding:6px 11px;line-height:1.3;border-radius:8px;color:#74798f;font-size:.9rem}
+.segment .chosen{background:var(--paper);color:var(--v);box-shadow:0 1px 4px #23296010}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+.card,.panel{background:var(--paper);border:1px solid var(--line);border-radius:19px;box-shadow:0 3px 8px #46426a04;min-width:0}
+.card{position:relative;padding:23px 22px 21px;display:flex;flex-direction:column;align-items:stretch;text-align:left}
+.card:hover{transform:translateY(-3px);box-shadow:0 7px 25px #3530650e;border-color:var(--c)}
+.badge{display:inline-grid;place-items:center;width:51px;height:51px;color:var(--c);background:var(--t);border-radius:15px;flex-shrink:0}
+.badge svg{width:29px;height:29px}
+.blue{--c:#477be8;--t:#e7efff}
+.green{--c:#159e87;--t:#ddf7ef}
+.purple{--c:#8255de;--t:#efe7ff}
+.orange{--c:#e98536;--t:#fff0df}
+.pink{--c:#d85785;--t:#ffe7f1}
+.cyan{--c:#189ac5;--t:#e0f5ff}
+.indigo{--c:#6659df;--t:#ebeaff}
+.gold{--c:#cd9025;--t:#fff3ce}
+.card h3{margin:17px 0 5px;font-size:1.18rem}
+.card .desc{font-size:.9rem;color:var(--muted)}
+.card .meta{margin:21px 0 10px;font-size:.86rem}
+.card .meta span:last-child{color:var(--muted)}
+.chev{position:absolute;top:36px;right:20px;color:#a0a5b7}
+.grid.list{grid-template-columns:1fr;gap:12px}
+.list .card{display:grid;align-items:center;grid-template-columns:60px 1fr 29% 24px;gap:0 16px;padding:17px 24px}
+.list .badge,.list .chev,.list .descbox{grid-row:1/3}
+.list .chev{position:static;grid-column:4}
+.list h3,.list .meta{margin:0}
+.list .bar,.list .meta{grid-column:3}
+.panel{padding:clamp(18px,3vw,34px);margin-bottom:18px}
+.tag{font-size:.86rem;color:var(--v);background:var(--soft);padding:4px 10px;min-height:0;border:0;border-radius:8px}
+.back{display:inline-flex;align-items:center;gap:6px;color:var(--muted);border-radius:8px;padding:6px 8px;margin:0 0 14px -8px}
+.panel h2,.panel h1,.panel p,.panel h3{margin-bottom:12px}
+.layout{display:grid;grid-template-columns:270px 1fr;gap:22px;align-items:start}
+.side{padding:16px}
+.side h3{padding:8px}
+.lessonItem{width:100%;justify-content:space-between;gap:6px;text-align:left;padding:12px;border-radius:10px;font-size:.95rem}
+.lessonItem.chosen{background:var(--soft);color:var(--v);font-weight:600}
+.tip{font-size:1.1rem;margin-top:17px}
+.panel li{margin-bottom:10px;line-height:1.9}
+.panel ol{padding-left:23px}
+.panel li::marker{color:var(--v);font-weight:bold}
+.example,.feedback{padding:19px 22px;border-radius:15px;background:var(--soft);margin:22px 0;line-height:1.85}
+.example b{color:var(--v);display:block}
+.actions{display:flex;gap:12px;flex-wrap:wrap;justify-content:flex-end;margin-top:24px}
+.lab{margin:24px 0;padding:20px;border:1px solid var(--line);border-radius:16px}
+.lab .row{margin:12px 0}
+.bits{display:grid;grid-template-columns:repeat(8,1fr);gap:5px;text-align:center;margin:16px 0}
+.bits button{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:12px 0}
+.bits button.on{background:var(--v);color:#fff}
+.bits small{display:block;font-size:.8rem}
+.bits .on small{color:white}
+.scroll{overflow:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:.92rem;margin:12px 0}
+td,th{min-width:33px;text-align:center;border:1px solid var(--line);padding:6px;white-space:nowrap}
+th,.now{background:var(--soft)}
+.good{color:var(--good)}
+.bad{color:var(--bad)}
+.route{margin-bottom:24px}
+.filters{margin:18px 0 24px}
+.field,select,textarea{padding:10px 14px;background:var(--paper);border:1px solid #d8dbea;max-width:100%;border-radius:10px;min-height:46px}
+select{appearance:none;padding-right:36px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='M3 6l5 5 5-5' stroke='%238388a2' stroke-width='1.6' fill='none'/%3E%3C/svg%3E");background-position:right 12px center;background-repeat:no-repeat}
+.entry{padding:17px 4px;border-bottom:1px solid var(--line);text-align:left;display:block;width:100%}
+.entry:last-child{border-bottom:0}
+.entry:hover{color:var(--v)}
+.entry .meta{margin-bottom:5px}
+.quiz{max-width:850px;margin:auto}
+.quiz h2{font-size:1.23rem;line-height:1.85;margin:22px 0}
+.opt{display:flex;align-items:center;text-align:left;gap:14px;width:100%;border:1px solid var(--line);border-radius:12px;padding:13px 15px;margin:12px 0}
+.opt span{background:var(--bg);border-radius:8px;padding:3px 10px}
+.opt:hover:enabled{background:var(--soft);border-color:var(--v)}
+.opt.good,.feedback.good{background:#14ab8010;border-color:var(--good)}
+.opt.bad,.feedback.bad{background:#ff4b6210;border-color:var(--bad)}
+.feedback p{color:var(--ink);margin:8px 0 0}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:18px}
+.stats .panel{padding:20px}
+.stats strong{font-size:1.65rem;display:block}
+.center{text-align:center;padding:45px 18px}
+.center h2{margin:12px 0}
+.center .row{justify-content:center}
+.textbtn{font-size:.95rem;padding:6px}
+.timeline{display:flex;gap:2px;margin:10px 0}
+.timeline span{border-radius:5px;background:var(--t);color:#343552;text-align:center;padding:9px 0;font-size:.85rem;white-space:nowrap}
+.foot{padding:18px 0 32px;text-align:center;font-size:.84rem;color:var(--muted)}
+.sm{font-size:.85rem}
+.danger{color:var(--bad)}
+.searchbox{width:100%}
+.break{overflow-wrap:anywhere}
+#study.dark{color-scheme:dark;--ink:#ebebff;--muted:#b5b6d1;--soft:#353151;--paper:#232339;--line:#3e3e59;--bg:#191929;--v:#b7a7ff;--good:#62daba;--bad:#ff92a2;background:var(--bg);color:var(--ink)}
+.dark .segment{background:#181728}
+.dark .hero{background:linear-gradient(110deg,#353050,#494074);border-color:#53497e}
+.dark .herotext,.dark .herotext .line,.dark .herotext .line strong{color:#f9f6ff}
+.dark .hero:before{opacity:.13}
+.dark .herotext .bar{background:#63568e}
+
+@media(max-width:1080px){.grid{gap:14px}
+.card{padding:18px 16px}
+.chev{right:13px}
+.search{width:40px;padding:0;justify-content:center}
+.search span,kbd{display:none}
+.tools{gap:6px}
+.layout{grid-template-columns:230px 1fr}
+.lab{padding:14px}
+.herotext{max-width:56%}
+}
+
+@media(max-width:925px){.grid{grid-template-columns:repeat(2,1fr)}
+nav{gap:20px}
+nav button svg{display:none}
+header .wrap{gap:32px}
+.herotext{padding:30px 4%}
+.hero .btn{padding:9px 14px}
+.layout{display:block}
+.side{display:flex;flex-wrap:wrap;gap:5px}
+.side h3{width:100%}
+.lessonItem{width:auto;font-size:.88rem;padding:8px}
+.art{width:47%;right:1%}
+.tools{gap:1px}
+.wrap{width:93%}
+.stats{grid-template-columns:repeat(2,1fr)}
+}
+
+@media(max-width:740px){header .wrap{height:auto;gap:0;flex-wrap:wrap;padding-top:11px}
+.brand{font-size:1.15rem}
+.brand svg{width:32px}
+nav{order:3;width:100%;justify-content:space-between;height:50px;gap:4px}
+nav button{font-size:.9rem}
+.herotext{max-width:66%;padding:25px 5%}
+.herotext h1{font-size:1.58rem}
+.art{width:41%;right:-1%;bottom:10%}
+.bannerActions{gap:8px}
+.hero .btn{font-size:.86rem;padding:9px 12px}
+.herotext .line{font-size:.84rem;margin-top:10px}
+.grid{gap:12px}
+.card{padding:16px}
+.card h3{font-size:1.05rem}
+.card .desc,.card .meta{font-size:.81rem}
+.card .meta{gap:4px}
+.badge{width:44px;height:44px}
+.badge svg{width:25px}
+.sectionhead{margin:23px 0 14px}
+.chev{top:28px}
+.list .card{grid-template-columns:48px 1fr 20px;padding:13px}
+.list .meta,.list .bar{grid-column:2;grid-row:auto}
+.list .meta{margin:6px 0}
+.list .chev{grid-column:3}
+.list .desc{display:none}
+.panel{padding:17px}
+.side{padding:10px}
+.panel h1,h1{font-size:1.5rem}
+.panel h2,h2{font-size:1.18rem}
+.filters select{flex:1;min-width:130px}
+.route,.responsive{flex-wrap:wrap}
+.btn{padding:9px 14px}
+.stats .panel{padding:15px;margin-bottom:4px}
+.stats{margin-bottom:16px}
+.field{flex:1;min-width:118px}
+.actions{justify-content:flex-start}
+main{padding-top:20px}
+.feedback,.example{padding:15px}
+}
+
+@media(max-width:530px){.hero{border-radius:20px}
+.art{width:47%;bottom:auto;top:1%;height:61%;right:0}
+.herotext{max-width:none;padding:22px 17px 17px}
+.herotext h1{font-size:1.36rem}
+.herotext .meter{width:54%}
+.herotext .line{font-size:.8rem;gap:5px}
+.herotext .bar{height:7px}
+.bannerActions{margin-top:24px}
+.bannerActions .btn{flex:1}
+.grid{gap:10px}
+.card{padding:14px 12px}
+.card h3{margin-top:12px}
+.card .desc{line-height:1.55;min-height:40px}
+.card .meta{font-size:.77rem;margin-top:auto;padding-top:10px}
+.wrap{width:92%}
+.card .meta span:last-child{white-space:nowrap}
+.lab{padding:12px}
+.bits{gap:2px}
+.bits small{font-size:.75rem}
+.opt{gap:8px;padding:11px}
+.quiz h2{font-size:1.1rem}
+.list .descbox{grid-column:2}
+.line.responsive{gap:6px}
+}
+
+#study{min-width:0;overflow-wrap:anywhere}
+ #study button{font-family:inherit}
+.wrap{max-width:1160px}
+.lab .segment{flex-wrap:wrap}
+.tag{max-width:100%}
+.opt:disabled{opacity:1;-webkit-text-fill-color:currentColor}
+.card .meta{gap:5px}
+.feedback{overflow-wrap:anywhere}
+.lab .textbtn{min-width:25px}
+.timeline span{min-width:24px}
+.lab .now{background:var(--v);color:white}
+@media(max-width:380px){.herotext .line{font-size:.75rem}
+.herotext h1{font-size:1.24rem}
+.hero .btn{padding:8px}
+.segment button{padding:6px 8px}
+.card h3{font-size:1rem}
+.card .meta{flex-wrap:wrap}
+.bannerActions .btn{gap:4px}
+}
+
+#study{min-height:100vh}
+</style>
+</head>
+<body id="study">
+<header></header>
+<main class="wrap"></main>
+<noscript>请启用 JavaScript 以使用题库和算法演示。</noscript>
+<footer class="foot wrap"></footer>
+<script>
+(() => {
+
+const modules=[
+['操作系统基础','位与字节、存储单位、系统调用','blue','box'],
+['进程与 I/O','进程状态、并发与并行','green','window'],
+['进程调度','FCFS、SJF、RR、优先级','purple','cpu'],
+['同步与死锁','信号量、互斥与死锁','orange','lock'],
+['内存管理','动态分区、分页与分段','pink','ram'],
+['虚拟存储','地址转换、工作集、快表','cyan','layers'],
+['页面置换算法','OPT、FIFO、LRU','indigo','swap'],
+['磁盘管理','磁盘访问、交叉存放','gold','disk']
+],lessons=[],bank=[];
+let current
+function lesson(m,title,tip,steps,example,lab=''){
+ current=lessons.length;lessons.push({m,id:current,title,tip,steps:steps.split('|'),example,lab})
+}
+function q(src,title,answers,correct,why){
+ let opts=answers?answers.split('|'):null
+ bank.push({l:current,id:bank.length,src,title,opts,answer:opts?opts[correct]:correct,why})
+}
+const yn='正确|错误'
+lesson(0,'位与字节','一个二进制位只能写 0 或 1。把 8 个这样的格子排成一组，就得到一个字节。','小写 b 表示 bit（位），大写 B 表示 Byte（字节）。1 B = 8 b。|字节换成位时乘 8，位换成字节时除以 8。比如 32 位正好是 4 字节。|n 位可以排出 2ⁿ 种不同的组合。8 位共 256 种，无符号数从 0 数到 255。','试着切换下面的格子。从右向左，每格的权重依次是 1、2、4、8……把亮起的格子相加，就能读出这个字节的值。','bits')
+q('易错点','一个二进制位就是一个字节。',yn,1,'1 位只能放一个 0 或 1。凑齐 8 位才有 1 字节，例如 01000001。')
+q('易错点','内存容量写成 4 KB，这里的大写 B 表示什么？','bit（位）|Byte（字节）|Block（物理块）|Binary（二进制）',1,'存储容量里的大写 B 是 Byte。这里的 4 KB 共有 4096 字节，也就是 32768 位。')
+q('巩固','16 个字节一共有多少位？','','128','每字节 8 位，16 × 8 = 128 位。')
+q('巩固','一个字节最多能表示多少种不同的取值？','','256','每一位都有 2 种可能，8 位有 2⁸ = 256 种组合。255 是无符号数的最大值。')
+lesson(0,'存储单位与寻址空间','把内存想成一排带编号的柜子。按字节编址时，每个编号对应一个字节。','本题库沿用教材的二进制换算，1 KB = 1024 B，1 MB = 1024 KB，1 GB = 1024 MB。严格的二进制单位写作 KiB、MiB、GiB。|n 根二进制地址线可区分 2ⁿ 个地址。按字节编址，容量就是 2ⁿ B。|每 4 位二进制可合成 1 位十六进制。4 KB = 2¹² B，因此页内偏移用 12 位，正好是 3 位十六进制数。','20 位地址可表示 2²⁰ 个地址。2²⁰ B = 1024 × 1024 B = 1 MB。地址从 0 开始，所以最大地址比地址总数小 1。')
+q('巩固','按教材约定，4 KB 等于多少字节？','','4096','4 × 1024 = 4096 B。若题目问位数，还要再乘 8。')
+q('选择 9','8086 有 20 根地址线，按字节编址，最多能寻址多少内存？','64 KB|1 MB|2 MB|16 MB',1,'20 根地址线组成 2²⁰ 个地址，1 个地址对应 1 B，合计 1 MB。')
+q('巩固','4 KB 的一页按字节编址，页内偏移需要多少位？','','12','4096 = 2¹²。用 12 位可表示 0 到 4095 的所有偏移量。')
+lesson(0,'操作系统与系统调用','操作系统负责分配 CPU、内存和设备。普通程序需要读文件时，会请操作系统代为完成。','应用程序通常先调用库函数，库函数在需要时通过系统调用向内核请求服务。|内核检查参数和权限，完成操作，再把结果返回程序。|人通过图形界面或命令行操作，程序通过系统调用请求内核服务。','读入文件时，程序提出“读多少字节”的请求，操作系统协调设备，把数据交给程序。')
+q('选择 6','用户程序向操作系统内核请求服务的直接接口是什么？','命令行|编译器|图形桌面|系统调用',3,'系统调用提供进入内核请求服务的受控入口，例如打开文件、读写文件。')
+lesson(1,'进程的三种状态','程序像一份菜谱，进程就像照着菜谱做菜的这一次过程。同一个程序可以有多个进程。','就绪时，资源已经准备好，只差 CPU。调度器选中它，它就进入运行态。|运行时，时间片用完可退回就绪态。发出需要等待的 I/O 请求后，则转为阻塞态。|I/O 完成后，进程先回到就绪队列。单核上多个进程交替推进叫并发，CPU 和独立设备同时忙则是并行。','下载时等网络数据的进程处于阻塞态。数据到了，它有资格竞争 CPU，此时处于就绪态。')
+q('巩固','阻塞进程等待的磁盘读取刚完成，它通常先进入哪种状态？','运行态|就绪态|终止态|继续阻塞',1,'I/O 完成意味着等待条件满足。仍需调度器分配 CPU 才能运行。')
+q('巩固','单核 CPU 执行进程 B 时，独立磁盘可以同时为进程 A 读数据。',yn,0,'CPU 和磁盘是两种资源。多道程序可以利用这个机会减少 CPU 空闲。')
+lesson(1,'单道、多道与时间轴','画两条线，一条给 CPU，一条给 I/O。两条线能重叠，同一条线上同一时刻只能安排一个任务。','单道程序等一个作业完全结束再启动下一个，各段时间直接相加。|多道程序在 A 等 I/O 时可以让 B 计算。按事件先后推进，每次看哪台设备空闲、谁有资格使用。|抢占式允许刚就绪的高优先级进程打断当前计算。非抢占式通常要等当前计算段结束。','A 计算 10 ms 后读盘 20 ms，再计算 5 ms。B 只算 15 ms。若 A 先运行，B 的 15 ms 都能放进读盘的时间里，最终用时 35 ms。','io')
+const abc='A、B、C 同时到达，优先级依次降低。三者的“计算 / I/O / 计算”耗时分别为 30/40/10、60/30/10、20/40/20 ms。单 CPU、单 I/O，忽略切换开销。'
+q('处理机 26',abc+'单道运行总共需要多少 ms？','','260','A、B、C 分别需要 80、100、80 ms，单道无法重叠，相加得 260 ms。')
+q('处理机 26',abc+'多道抢占式优先级调度总共需要多少 ms？','','190','A 在 0～30 计算，70～80 抢占 B。B 分两段算到 100，做 I/O 到 130。C 在 100～120 计算，等到 130 才能做 I/O，170～190 收尾。B 在 130～140 收尾。')
+q('处理机 26',abc+'多道非抢占式优先级调度总共需要多少 ms？','','180','B 连续算到 90，接着做 I/O 到 120。CPU 在 90～100 给 A，100～120 给 C，120～130 给 B。C 的 I/O 在 120～160，最后再算 20。')
+q('处理机 27','单 CPU、单 I/O。P1 在 0 ms 到达，计算/读盘/计算耗时 60/80/20 ms。P2 晚 5 ms 到达，对应耗时 120/40/40 ms。忽略切换开销，最短总时间是多少 ms？','','260','P1 先算 60，P2 算到 180。P1 的读盘在 60～140 完成，收尾放在 P2 读盘的 180～220 内。P2 再算 40。首次计算共 180，最后完成首次计算的进程至少还需 80，因此已达下界。')
+q('自测 A1','单道程序计算 15 ms、I/O 25 ms、再计算 10 ms。总用时和 CPU 空闲时间分别为多少 ms？','25、25|50、25|50、10|40、15',1,'三段相加为 50，只有 I/O 的 25 ms 里 CPU 空闲。')
+q('自测 A2','A、B 同时到达，A 先算 10、I/O 20、再算 5，B 只算 15。单道和多道各用多少 ms？','50、35|35、50|50、40|35、35',0,'单道相加 50。多道将 B 放在第 10～25 ms，A 的 I/O 到 30，最后 5 ms 收尾。')
+q('自测 A3','A、B 同时到达，抢占式 A 优先。计算/I/O/计算分别为 10/20/5 和 30/10/5 ms。单 CPU、单 I/O，总用时多少 ms？','','60','A 算到 10，B 算至 30，A 抢占至 35。B 剩 10，算至 45，读盘至 55，最后再算 5。')
+lesson(2,'先来先服务与短作业优先','调度就是决定谁先用 CPU。先画出运行顺序，再从时间轴上读出每个进程的完成时刻。','FCFS 按进入就绪队列的先后顺序服务。SJF 在已到达的作业里选运行时间最短的，本课按非抢占式计算。|周转时间 T = 完成时刻 − 到达时刻。带权周转时间 W = T ÷ 服务时间。先分别求每个进程的 W，再取平均。|只有 CPU 计算时，等待时间 = 周转时间 − 服务时间。有 I/O 时还要扣除阻塞时间。','进程在时刻 2 到达，服务时间为 3，在时刻 8 完成。周转为 8 − 2 = 6，带权周转为 6 ÷ 3 = 2。','schedule')
+q('选择 7','三个作业同时到达，运行时间 T₁ ≤ T₂ ≤ T₃。用 SJF 调度，平均周转时间是多少？','(T₁+T₂+T₃)/3|(T₁+2T₂+3T₃)/3|T₁+T₂+T₃|(3T₁+2T₂+T₃)/3',3,'三个完成时刻分别是 T₁、T₁+T₂、T₁+T₂+T₃。相加时 T₁ 出现三次。')
+const p5='P1～P5 在时刻 0 依次入队，服务时间依次为 10、1、2、1、5，同等条件按入队顺序。'
+function sched(name,extra,order,t,w,a,b){
+ let why=order+'。按 P1～P5 排列，周转时间为 '+t+'，分别除以各自的服务时间得 '+w+'。两列均值分别为 '+a+' 和 '+b+'。'
+ for(let n=0;n<2;n++)q('调度 19',p5+extra+'采用 '+name+'，平均'+(n?'带权':'')+'周转时间是多少？','',n?b:a,why)
+}
+sched('FCFS','','依次累加服务时间','10、11、13、14、19','1、11、6.5、14、3.8','13.4','7.26')
+sched('SJF','','顺序为 P2、P4、P3、P5、P1','19、1、4、2、9','1.9、1、2、2、1.8','7','1.74')
+q('自测 B1','P1、P2、P3 同时按序入队，服务时间为 4、2、1。FCFS 和 SJF 的平均周转时间各是多少？','17/3、11/3|11/3、17/3|7、7|17/3、7/3',0,'FCFS 完成于 4、6、7。SJF 顺序为 P3、P2、P1，完成于 1、3、7。两种平均带权周转时间分别为 11/3 和 4.25/3。')
+lesson(2,'时间片轮转 RR','大家排成一队，每人最多运行一个时间片。没做完就带着剩余任务到队尾重新排队。','每次从队首取一个进程，实际运行时长取时间片和剩余服务时间中的较小值。|做完就记下完成时刻，不再入队。没做完才排到队尾。|画完时间轴后按进程编号整理完成时刻，别把首次运行时刻当成完成时刻。','P1 需 3，P2 需 1，时间片为 1。依次运行 P1、P2、P1、P1，P2 在 2 完成，P1 在 4 完成。','schedule')
+sched('RR','时间片为 1。','第一轮 P2、P4 完成，第二轮 P3 在 7 完成。P5 到 14 完成，最后 P1 独占至 19','19、2、7、4、14','1.9、2、3.5、4、2.8','9.2','2.84')
+q('自测 B2','P1、P2、P3 同时按序入队，服务时间 4、2、1。RR 时间片为 2，平均周转和平均带权周转分别约为多少？','5.67、3.67|3.67、1.42|5.33、2.92|5.33、1.75',2,'运行顺序 P1、P2、P3、P1。按编号整理出 T 为 7、4、5，W 为 1.75、2、5，分别求平均。')
+lesson(2,'优先级、分级队列与饥饿','先读清楚题目里数字大还是数字小更优先。相邻两道题的规定也可能相反。','抢占式在更高优先级进程就绪时允许切换，非抢占式则等本次运行结束或阻塞。|分级队列先选优先级最高的非空队列，再按队内规则选进程，如 RR。|长期得不到服务叫饥饿。老化机制让久等的进程逐渐提高优先级。','如果优先级值越小越优先，nice 为 9 的进程可能一直排在 nice 为 1 的进程后面。等待越久就适当调小数值，可以缓解饥饿。','schedule')
+sched('非抢占式优先级调度','优先级为 3、1、3、4、2，数字小者优先。','顺序为 P2、P5、P1、P3、P4','16、1、18、19、6','1.6、1、9、19、1.2','12','6.36')
+q('调度 22','4 级队列中，4 级有 P1～P3，3 级有 P4、P5，2 级有 P6～P8，1 级空。数字大者优先，队内 RR，无新到达或阻塞。如何调度？','8 个进程一起轮流|按 2、3、4 级依次调度|先轮转 P1～P3，队空再轮转 P4、P5，最后轮转 P6～P8',2,'每次只选最高的非空队列。没用完服务时间的进程回本队队尾。题中没有服务时间，无法确定具体轮数。')
+q('调度 23（1）','只按静态 nice 值选择进程，数值越小越优先。低优先级进程可能饥饿吗？','可能|不可能',0,'如果高优先级任务持续就绪，低优先级进程等再久也不会自动提升。其他进程仍能运行。')
+q('自测 B3','P1、P2、P3 的到达时刻为 0、1、2，服务时间为 6、2、1，优先级为 3、1、2，小者优先。抢占与非抢占时，P1 各何时完成？','6、9|9、6|6、6|9、9',1,'抢占时 P1 先算 1，P2 算至 3，P3 算至 4，P1 再算 5。两种方案按编号的完成时刻分别为 (9,3,4) 和 (6,8,9)。')
+lesson(3,'信号量与互斥','把信号量想成可用座位数。拿到座位才能进入，座位满了就排队。','互斥让同一时刻只有一个进程访问临界资源。同步用来约定不同操作的先后顺序。|本课用记录型信号量。P 先减 1，结果小于 0 就阻塞。V 先加 1，结果小于等于 0 就唤醒一名等待者。|S 为负时，−S 是等待人数。若有 k 个名额、n 个进程，每人最多申请一次再释放，则 k−n ≤ S ≤ k。','若只有两把椅子，三个人依次申请，S 从 2 变为 1、0、−1。负号意味着有人在等，人数为 1。')
+q('同步 15','记录型信号量初值为 2，当前为 −1，等待队列里有几个进程？','','1','看当前值。−1 表示有 1 个等待者。初值 2 是可以同时使用资源的名额。')
+q('同步 16','m 个进程互斥访问一台打印机，每人至多申请一次再释放。信号量 S 的范围是？','0 到 m|1−m 到 1|−m 到 0|0 到 1',1,'一台打印机使初值为 1，m 个进程都申请时，最小值为 1−m。')
+q('同步 17','4 个进程共享一个程序段，最多 3 个同时进入，每个进程只占一个名额。S 的范围是？','−1 到 3|0 到 3|−3 到 1|1 到 4',0,'上限为 3，下限为 3−4 = −1，此时一人等待。')
+q('自测 C1','S 初值为 3，连续 5 次 P 后再执行 1 次 V，此时 S 和等待人数分别是多少？','−2、2|0、0|−1、1|1、1',2,'先做 5 次 P 得 −2，两人等待。再 V 一次唤醒一人，S 变为 −1。')
+q('自测 C2','8 个进程，最多允许 2 个同时进入。S 最小是多少？','','-6','所有进程各申请一次才达到最小值 2−8 = −6。最大值为 2。若 S = −3，则有 3 人等待。')
+lesson(3,'死锁与资源数量','两个人各拿了一根筷子，又都等另一根才肯吃饭，谁也不肯先放手，这就是死锁的直观例子。','死锁的四个必要条件是互斥、请求并保持、不可剥夺、循环等待。破坏其中一个即可预防。|只考虑一类同种资源，每个进程最多需要 k 个，拿齐即可完成并归还。最坏时 n 个进程每人都已拿 k−1 个。|再多 1 个就能让至少一人凑齐并释放。保证不死锁的最少资源数为 n × (k−1) + 1。','3 个人各需 2 根筷子。只有 3 根时可能一人一根，4 根时总能让一个人先凑齐。资源不足以保证安全，仍可能按合理顺序完成。')
+q('死锁 18','n 个进程每人最多要 2 个同类资源，拿齐即可完成并归还。至少几个能保证不死锁？','n|2n|n+1|2n−1',2,'每人先拿 1 个，共 n 个。多出的 1 个让某进程完成，释放后其他人也能推进。')
+q('死锁 19','11 个同类资源，每进程最多申请 3 个，拿齐就归还。最多允许几个进程，能保证不死锁？','','5','2n+1 ≤ 11，解得 n ≤ 5。6 人可能分到 2、2、2、2、2、1，资源用完却都没拿齐。')
+q('自测 C3','17 个同类资源，每进程最多需要 4 个，拿齐就归还。能保证不死锁的最大进程数是？','','5','3n+1 ≤ 17，取整得 5。6 人分别占 3、3、3、3、3、2 时就可能死锁。')
+lesson(4,'分区与内存碎片','空闲空间加起来明明够，为什么还放不下作业？连续分配需要找到一整块足够大的空地。','固定分区预先划定大小，各区可以不等大。分给作业后，区内用不上的部分叫内部碎片。|动态分区按需要切割，分散在已分配区之间的小空洞会形成外部碎片。|分页把空间拆成等大的页与页框，可以分散放置，消除外部碎片。最后一页可能用不满。纯分段按实际长度分配，在理想模型下无内部碎片，但有外部碎片。','两块空闲区分别为 30 KB、50 KB。若它们不相邻，不移动已有作业时，60 KB 的连续申请会失败。')
+q('选择 1','哪种存储管理方式能消除外部碎片，但可能在末页留下内部碎片？','页式存储|动态分区|纯分段|单一连续分配',0,'页面能分散装入任意空闲页框。最后一页即使只用了几个字节，也占整个页框。')
+q('选择 2','固定分区分配的特征是什么？','随作业动态切割|各区必须相等|分区大小预先确定|每个作业可跨越不相邻的分区',2,'固定强调事先划好，可以有大小不同的分区。')
+q('选择 8','理想模型下，哪种方式按逻辑段的实际长度连续分配，通常无内部碎片，却有外部碎片？','固定分区|分页|段页式|纯分段',3,'不同的段可以长短不一。按需划分时，段与段之间可能出现小空洞。')
+lesson(4,'动态分区 FF、BF、NF、WF','先把每个空闲块的大小写在纸上。分走多少就减掉多少，每一步都从更新后的状态继续。','FF 首次适应每次从低地址起找第一块够用的。NF 邻近适应从上次分配结束处继续循环查找。|BF 最佳适应选够用的最小块。WF 最坏适应选最大的块。比较不同算法时，要重新使用初始表。|从低地址切出 x KB，剩余容量减 x，起址增加 x KB。练习默认不释放、不紧凑。','按地址依次有 100、35、60 KB。申请 30 KB 时，FF 选 100，BF 选 35，WF 选 100。')
+const mem='按地址排列的空闲区大小为 32、10、5、218、96 KB，起址分别为 100、150、200、220、530 K。依次申请 96、20、200 KB。'
+q('分区 20',mem+'哪些算法能全部满足？','仅 FF|仅 BF|都可以|都不可以',1,'FF 先切 218，余 122，再切 32，余 12，最后找不到 200。BF 先用 96，再切 32、218，最后分别余 12 和 18。')
+q('分区 20',mem+'按 BF 从低地址分配，最后一次切割后该空闲块的新起址是多少 K？','','420','BF 留下了起址 220 K 的 218 KB 整块。分出 200 KB 后还剩 18 KB，新起址为 220+200 = 420 K。')
+q('填空 3','空闲块按地址为 10、4、20、18、7、9、12、15 KB。依次申请 12、10、15、18、12 KB。从低地址开始，FF、BF、NF 中谁能满足全部请求？','仅 FF|仅 NF|仅 BF|BF 与 NF',2,'FF 依次用 20、10、18，第四次没有 18。NF 用 20、18、15 后，同样找不到 18。BF 依次用 12、10、15、18、20，全部成功。')
+q('自测 D1','空闲区起址 100 K，容量 80 KB，从低地址切出 30 KB 后，剩余大小和起址各为多少？','50 KB、100 K|50 KB、130 K|80 KB、130 K',1,'剩余 80−30 = 50 KB，起址 100+30 = 130 K。')
+q('自测 D2','按地址有 100、35、60 KB 三个空闲块。申请 30 KB，FF、BF、WF 选中的块各剩多少 KB？','70、5、70|5、70、30|70、30、5',0,'FF 和 WF 都选 100，BF 选择刚好够用且最小的 35。')
+q('自测 D3','空闲块依次为 100、40、80 KB，申请 40、90、70 KB。FF 与 BF 能否满足全部请求？','都能|都不能|仅 FF|仅 BF',3,'FF 切完 100 后只剩 60、40、80，第二步失败。BF 先用 40，再切 100 和 80，各余 10。')
+lesson(4,'分段与越界检查','段号像楼号，偏移量像从楼门口往里走的距离。先确认楼存在，再看有没有走出楼的范围。','段表列出每一段的起始地址和段长。段号从 0 开始，必须小于段表项数。|偏移从 0 开始，必须小于段长。若段长用 K、偏移用 B，记得先乘 1024 统一单位。|检查通过后，物理地址 = 段基址 + 段内偏移。偏移字段为 n 位，按字节编址时每段最多有 2ⁿ B。','段基址 50 K、段长 10 K。偏移 137 B 小于 10240 B，物理地址为 50 × 1024 + 137 = 51337。')
+q('选择 4','逻辑地址 24 位，其中段号 8 位，按字节编址。每段最大长度是多少？','256 B|64 KB|16 KB|16 MB',1,'段内偏移占 24−8 = 16 位，能区分 2¹⁶ 个字节，即 64 KB。8 位段号决定段数上限。')
+const seg='0～4 号段的基址/段长（K）依次是 50/10、60/3、70/5、120/8、150/4。偏移以 B 计。'
+q('填空 4',seg+'逻辑地址 (0,137) 的物理地址是多少 B？','','51337','0 号段有效，137 < 10 × 1024。基址 51200 加 137，得 51337。')
+q('填空 4',seg+'访问 (1,4000) 的结果是？','段号越界|段长越界|物理地址 65440 B',1,'1 号段存在，但 3 K = 3072 B，最大合法偏移只有 3071。')
+q('填空 4',seg+'逻辑地址 (2,3600) 的物理地址是多少 B？','','75280','3600 小于 5 × 1024。70 × 1024 + 3600 = 75280。')
+q('填空 4',seg+'访问 (5,230) 的结果是？','段号越界|段长越界|正常访问',0,'只存在 0～4 号段。第一步查段号就失败了。')
+lesson(5,'虚拟地址与工作集','进程看到的是自己的地址空间。系统可以只把近期要用的部分放进物理内存，其他部分按需调入。','程序使用逻辑地址，也称虚拟地址。物理地址对应内存中的实际位置。MMU 是执行地址转换的硬件，操作系统负责维护映射。|局部性包括时间局部性和空间局部性。刚用过的内容可能还会用，附近的数据也容易接着被访问。|工作集是最近一个时间窗口里访问过的不同页面的集合。页框不足以容纳活跃页面时，可能频繁换页，出现抖动。','最近 5 次访问为 2、3、2、5、3，工作集为 {2,3,5}。重复的页只算一次，工作集大小为 3。')
+q('选择 3','虚拟存储技术直接扩展了什么？','CPU 寄存器|实际安装的内存条容量|磁盘物理容量|程序可用的逻辑地址空间',3,'只装入需要的页面，程序可使用比实际物理内存更大的逻辑空间。')
+q('选择 10','分页系统正常访存时，直接完成逻辑地址到物理地址转换的硬件是什么？','磁盘控制器|MMU|编译器|调度器',1,'操作系统建立页表，MMU（内存管理单元）利用映射完成地址转换。')
+q('判断 1','虚地址（逻辑地址）和物理地址是同一个概念。',yn,1,'二者即使某次数字恰好相同，含义仍然不同。一个供程序使用，一个指向物理内存。')
+q('虚存 11','工作集的定义和依据是什么？','所有已装入页，依据先进先出|最近一段时间访问过的不同页面，依据局部性|今后永不访问的页面，依据优先级',1,'用最近的访问情况估计近期需求。窗口向前滑动，工作集也随之变化。')
+lesson(5,'分页与地址转换','把一本书拆成等大的页，分别放到不同的格子里。页表记着每页放在哪个格子，页内位置不变。','逻辑空间分成页，物理内存分成等大的页框。页大小按系统支持的规格确定。页号 = 地址整除页大小，偏移 = 余数。|先判断页号是否属于作业。超出范围叫越界，合法却没装入内存叫缺页。|物理地址 = 页框号 × 页大小 + 偏移。若每页 4 KB，十六进制地址的末 3 位就是偏移，只替换前面的页号。','1 KB 一页，逻辑地址 1500 = 1 × 1024 + 476。若第 1 页在块 6，物理地址为 6 × 1024 + 476 = 6620。')
+q('判断 2 · 改编','在基本分页模型中，同一地址空间里的每一页都可以由程序员随意指定不同大小。',yn,1,'基本分页中，页与页框规格由系统统一规定。现代系统可支持多种页规格，但程序不能任意决定每页大小。')
+const page='用户空间 32 页，每页 1 KB，内存 16 KB。作业长 6 页，0～3 页在块 5、10、4、7，其余合法页未装入。'
+q('虚存 12',page+'十六进制地址 0A5C 对应的物理地址是？（填十六进制）','','125C','0A5C 是十进制 2652，除 1024 得页号 2、偏移 604。块 4 的起址加偏移得 4700，转回十六进制是 125C。')
+q('虚存 12',page+'访问十六进制地址 103C 会怎样？','地址越界|缺页中断|直接访问块 4',1,'103C 即 4156，页号 4、偏移 60。页 4 属于作业，但还没装入。')
+q('虚存 12',page+'访问十六进制地址 1A5C 会怎样？','地址越界|缺页中断|直接访问块 6',0,'1A5C 为 6748，整除 1024 得 6。作业只有页 0～5，页 6 越界。')
+q('填空 2','页大小为 4 KB，十进制页号 11 对应物理块 12。虚拟地址 0BEBC 的物理地址是多少？（填十六进制）','','0CEBC','4 KB 对应 12 位偏移，保留末三位 EBC。0B 是页号 11，换成块号 12 即 0C，得到 0CEBC。')
+q('自测 E1','1 KB 一页，作业有 4 页。页 0～2 在块 3、6、1，页 3 未调入。十进制地址 1500、3200、4200 各对应什么结果？','6620、缺页、越界|1500、越界、缺页|6620、越界、缺页',0,'三者页号分别为 1、3、4。第一个为 6 × 1024 + 476 = 6620，第二个合法但缺页，第三个越界。')
+lesson(5,'快表 TLB 与有效访问时间','快表是页表里常用条目的高速缓存。没在快表里找到地址映射，还能去查内存里的页表。','快表命中就直接访存取数据。快表未命中，先查内存页表，再取数据。只有请求的合法页面不在内存中才要调页。|有效访问时间 EAT 是各种情况的耗时乘概率后相加。先统一单位，1 ms = 1000 μs。|如果未命中占 20%，其中 10% 缺页，总缺页率为 20% × 10% = 2%。剩下 18% 是未命中但不缺页。','忽略查快表的时间，访存一次 1 μs。若命中率 80% 且没有缺页，平均耗时为 0.8 × 1 + 0.2 × 2 = 1.2 μs。')
+q('虚存 13','页表在寄存器，访存 1 μs。缺页额外耗时为干净页 8 ms、脏页 20 ms，脏页占 70%。要使 EAT ≤ 2 μs，最大缺页率约为百分之几？（填百分数，保留 4 位小数）','','0.0061','平均额外开销 0.3×8 + 0.7×20 = 16.4 ms = 16400 μs。1 + 16400p ≤ 2，所以 p ≤ 1/16400，约为 0.0061%。')
+q('虚存 14','TLB 命中 80%，未命中者中 10% 缺页。命中访存 1 次，未命中 2 次，每次 1 μs，缺页额外用 20 ms。忽略快表耗时，平均访问时间为多少 μs？','','401.2','三种概率为 80%、18%、2%。平均耗时 0.8×1 + 0.18×2 + 0.02×20002 = 401.2 μs。')
+q('自测 E2','TLB 命中率 90%，未命中者中 20% 缺页。命中访存 1 次，未命中 2 次，每次 1 μs。缺页额外用 10 ms，忽略快表耗时，EAT 为多少 μs？','','201.1','0.9×1 + 0.08×2 + 0.02×10002 = 201.1 μs。缺页概率为 0.1×0.2 = 0.02。')
+const sequences=[[4,3,2,1,4,3,5,4,3,2,1,5],[1,2,4,2,6,2,1,5,6,1],[1,2,3,1,4,2,5,1]]
+lesson(6,'缺页、命中与淘汰表','书桌上有几个位置，就能放几本书。有就直接看，没有就要去取。桌面满了才需要先移走一本。','页面已在内存中叫命中。合法页面不在内存中就算一次缺页，即便还有空框。缺页率 = 缺页次数 ÷ 总访问次数。|表格题问“换谁”，只判断这一次。序列题问“缺几次”，每一步都要接着上一列的页框状态继续算。|表中 FIFO 看最早装入时间，LRU 看最早的最近访问时间。NRU 优先选择访问位 R 和修改位 M 都是 0 的页，再依次考虑 01、10、11。','第 3 页在时刻 20 装入，刚在 163 被访问。它可能最早进来，却刚被用过。FIFO 和 LRU 会作出不同判断。')
+q('易错点','内存有空页框，访问一个合法但尚未装入的页面。算缺页吗？','算缺页，无需淘汰|必须淘汰才算缺页|命中',0,'判断缺页只看目标页在不在。是否需要淘汰还要看有没有空框。')
+q('选择 5','页 0～3 的装入时间为 126、230、120、160，最近访问时间为 279、260、272、280。访问位/修改位分别是 00、10、11、11。NRU、FIFO、LRU 依次淘汰哪页？','0、2、1|1、2、0|0、1、2|3、2、1',0,'NRU 找到唯一的 00 类页 0。FIFO 取最早装入的 120，对应页 2。LRU 取最早访问的 260，对应页 1。')
+q('虚存 17','页 0～3 的装入时间依次是 60、130、26、20，最近访问时间为 161、160、162、163，修改位为 1、0、0、1。访问页 4 时，FIFO 和 LRU 分别换谁？','页 1、页 3|页 2、页 0|页 3、页 1|页 3、页 0',2,'FIFO 看装入时间，20 最小，淘汰页 3，脏页要写回。LRU 看上次访问，160 最小，淘汰未修改的页 1。')
+const algs=['OPT','FIFO','LRU'],num=[7,9,10],pos=['1、2、3、4、7、10、11','1、2、3、4、5、6、7、10、11','1、2、3、4、5、6、7、10、11、12']
+for(let i=0;i<3;i++){
+ const a=algs[i]
+ lesson(6,['OPT 最佳置换','FIFO 先进先出','LRU 最近最久未使用'][i],['站在当前这一列往右看，比较每个候选页下一次出现的位置。越晚需要的，越适合先移走。','把书按放上桌的先后排队。满了就移走最早放上来的，刚刚翻过也不改变它的入队位置。','从当前列向左看，找到每一页上次出现的位置。谁离现在最远，谁就最久没用。'][i],['若某页以后再也不用，优先换它。多页都不再使用，任选其一。|如果所有页未来都会被访问，就只比较各自第一次再出现的位置，选最远的一个。|OPT 需要预知未来，一般用作比较其他算法的理论基准。','先把空框依次填满，每次装入都记下入队时间。|访问命中时保持装入时间不变。只有发生置换时，才把原队首移出，把新页排到队尾。|FIFO 很简单，但增加页框也可能反而增加缺页次数，这称为 Belady 异常。','命中也要更新最近一次访问的时间。发生缺页且没有空框，就淘汰最后访问时间最早的页。|LRU 关心上一次何时用过，LFU 才关心累计用了多少次。|只有初始为空时才能直接从开头逐页装入。题目给出预装页时，先把它们放进框，再处理第一列。'][i],['页框是 4、3、2，现在要访问 1，未来依次访问 4、3、5、4、3、2。三页未来都会用，2 再出现得最晚，所以换 2。','装入 1、2、3 后又访问 1。现在访问 4，最早装入的仍是 1，所以淘汰 1。','装入 1、2、3 后又访问 1。此时 1 最近刚用，访问 4 就淘汰 2。'][i],'pages')
+ q('填空 1','3 个空页框，依次访问 '+sequences[0].join('、')+'。使用 '+a+'，一共缺页几次？','',String(num[i]),'按从 1 开始计数，在第 '+pos[i]+' 次访问时缺页，共 '+num[i]+' 次。'+['第 4 次访问时换 2，第 7 次访问时换 1。','第 8、9 次虽命中，入队顺序不变。','第 8、9 次命中后刷新记录，末尾访问 5 又会缺页。'][i])
+ if(i===0)q('易错点','页框中有 1、2、3，当前需调入 4，以后依次访问 3、1、3、2、1。OPT 淘汰谁？','1|2|3',1,'从现在向后数，3、1、2 下次出现的位置分别为 1、2、4。页 2 下次出现最晚。')
+ if(i!==1)q('虚存 15','3 个页框预装 1、2、3，接着访问 '+sequences[1].join('、')+'。'+a+' 缺页率为百分之几？（填百分数）','',i===0?'30':'50',i===0?'第 3、5、8 次缺页，依次换出 3、4、2，缺页率为 3 ÷ 10 = 30%。':'第 3、5、7、8、9 次缺页，依次换出 3、1、4、6、2，缺页率 50%。')
+ if(i)q('自测 E3','3 个空页框，访问 '+sequences[2].join('、')+'。'+a+' 共缺页几次？','',i===1?'6':'7',i===1?'第 4 和第 6 次命中，其余 6 次缺页，缺页率 75%。':'仅第 4 次访问 1 时命中。共缺页 7 次，缺页率 87.5%。')
+}
+lesson(7,'寻道、旋转与传输','把机械硬盘想成转动的唱片。读一条记录要先找到正确的圈，再等目标位置转过来。','寻道是移动磁头找到磁道。旋转等待是等目标扇区到达磁头，传输才是实际读出数据。|均匀随机相位下，平均旋转等待为半圈。每圈有 n 个等大块，读一块需要一圈时间除以 n。|同一磁道且磁头已经对准第一条记录时，省去初始寻道和旋转等待。','一圈耗时 20 ms，分成 4 个等大的块。读一块用 5 ms，随机访问时平均旋转等待 10 ms。')
+q('自测 F1','磁盘 12 ms 转一圈，每个磁道 6 个等大的块。读一个块与平均旋转等待各需多少 ms？','2、6|6、2|2、12|6、12',0,'单块 12÷6 = 2 ms。平均旋转等待是半圈，即 6 ms。')
+lesson(7,'交叉存放与记录优化','处理刚读完的记录时，磁盘还在转。把下一条记录稍微往后放，就可能在处理结束时正好读到它。','先固定逻辑顺序 A、B、C……物理排列允许重新安排。假设不预读、从 A 开始，读与处理串行。|记录每次读和处理的结束时刻，再找下一条目标记录的起点。已经错过起点，就等它再转过来。|总耗时 = 全部读取时间 + 全部处理时间 + 额外等待。最后一条处理完就停。','4 块一圈，读一块和处理一块各需 5 ms。若想完全无等待，每次要前进两格。但四格中跳两格会来回走，只能到两个位置，因此要额外等至少一格。')
+const disk='同一磁道有 4 个等大块，20 ms 一周，处理每条需 5 ms。从 A 开始，按 ABCD 读完并处理，不预读。'
+q('磁盘课堂题',disk+'物理顺序 ABCD 时总计多少 ms？','','85','读和处理各用 5 ms。刚处理完就错过下一块，需等 15 ms，共等 3 次。4×10 + 3×15 = 85 ms。')
+q('磁盘课堂题',disk+'物理顺序改为 ACBD，总计多少 ms？','','45','A 在 0～10，B 在 10～20，等 5 ms 后 C 在 25～35，D 在 35～45。比原来少 40 ms。')
+q('自测 F2','一圈 20 ms，ABCDE 连续占满一圈的 5 块。每读完一条就处理 4 ms，从 A 开始按序处理，不预读。共多少 ms？','','104','每块读 4、处理 4，错过下一块后等待 16。5×8 + 4×16 = 104 ms。')
+q('自测 F3','5 块一圈，20 ms 一周，每条处理 4 ms。从 A 开始，逻辑顺序 ABCDE，不预读。哪种物理排列能在 40 ms 完成？','ABCDE|ADBEC|ACBDE|AEDCB',1,'读 4 再处理 4，相当于前进 2 格。A、B、C、D、E 应放在位置 1、3、5、2、4，按位置读出 ADBEC。')
+const paths={
+ home:'M3 10 12 3l9 7v10H15v-7H9v7H3Z',
+ edit:'M13 4H4v17h16v-9M8 12l10-10 4 4-10 10-5 1Z M16 4l4 4',
+ book:'M12 6Q8 3 2 5v15q6-2 10 1 4-3 10-1V5q-6-2-10 1v15',
+ wrong:'M6 3h14v18H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2M8 3v18m4-12 5 5m0-5-5 5',
+ chart:'M4 20v-7h3v7Zm7 0V4h3v16Zm7 0V9h3v11Z',
+ box:'M12 2 3 7v10l9 5 9-5V7ZM3 7l9 5 9-5m-9 5v10M7.5 4.5l9 5',
+ window:'M3 4h18v16H3zM3 9h18M7 6.5h.2m.3 6.5 2 2-2 2m5 0h4',
+ cpu:'M5 5h14v14H5ZM9 9h6v6H9ZM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3',
+ lock:'M6 10h12q2 0 2 2v7q0 2-2 2H6q-2 0-2-2v-7q0-2 2-2ZM7 10V7a5 5 0 1 1 10 0v3m-5 5v2',
+ ram:'M2 5h20v12H2ZM6 9v4m4-4v4m4-4v4m4-4v4M5 17v3m5-3v3m4-3v3m5-3v3',
+ layers:'M12 2 2 7l10 5 10-5ZM2 12l10 5 10-5M2 17l10 5 10-5',
+ swap:'M4 10A8 8 0 0 1 18 6l2 3M20 4v5h-5m5 5A8 8 0 0 1 6 18l-2-3m0 5v-5h5',
+ disk:'M12 2a10 10 0 1 0 .01 0M12 9a3 3 0 1 0 .01 0M6 11a6 6 0 0 1 5-5m7 7a6 6 0 0 1-5 5',
+ search:'M10.5 3a7.5 7.5 0 1 0 .01 0M16 16l5 5',
+ grid:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+ list:'M4 5h1m4 0h12M4 12h1m4 0h12M4 19h1m4 0h12',
+ moon:'M20.5 14A9 9 0 0 1 10 3.5 9 9 0 1 0 20.5 14Z',
+ sun:'M12 7a5 5 0 1 0 .01 0M12 2v1m0 18v1M2 12h1m18 0h1M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1',
+ next:'M9 5l7 7-7 7',back:'M15 5l-7 7 7 7',check:'M4 12l5 5L20 6',
+ dice:'M4 3h16q1 0 1 2v14q0 2-2 2H5q-2 0-2-2V5q0-2 1-2ZM8 8h.5M16 8h.5M12 12h.5M8 16h.5M16 16h.5'}
+const icon=(k,n=19)=>`<svg width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[k]}"/></svg>`
+const logo=`<svg viewBox="0 0 40 40" aria-hidden="true"><path fill="#5942c8" d="M2 24 20 15l18 9v5l-18 9L2 29Z"/><path fill="#9482ff" stroke="white" stroke-width="1.5" d="M1 20 20 10l19 10-19 10Z"/><path fill="#7055ec" stroke="white" stroke-width="1.5" d="M1 12 20 2l19 10-19 10Z"/><path fill="white" d="M13 12l7-3.5 7 3.5-7 3.5Z"/></svg>`
+const art=`<svg class="art" viewBox="0 0 530 270" fill="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<defs><linearGradient id="case" x2=".25" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#e0dbff"/></linearGradient><linearGradient id="glass" x2=".4" y2="1"><stop stop-color="#393379"/><stop offset="1" stop-color="#7264cf"/></linearGradient>
+<path id="star" d="M0 -13Q2 -2 12 0Q2 2 0 13Q-2 2 -12 0Q-2 -2 0 -13Z" fill="#ffda64" stroke="#6954b3" stroke-width="2"/>
+<g id="book" stroke="#594d9a" stroke-width="3"><rect width="93" height="19" rx="6" fill="currentColor"/><path d="M8 4h84v11H8q-7-5 0-11" fill="#fffffa" stroke-width="1.8"/><path d="M19 9h65" stroke-width="1" opacity=".35"/><path d="M60 4v13l5-3 5 3V4" fill="#ff9d9d" stroke-width="1.3"/></g></defs>
+<ellipse cx="286" cy="227" rx="204" ry="17" fill="#b7a8ef" opacity=".42"/>
+<use href="#star" x="132" y="44"/><use href="#star" x="451" y="89"/><use href="#star" transform="translate(65 149) scale(.7)"/><use href="#star" transform="translate(375 111) scale(.6)"/>
+<path d="M76 52v14m-7-7h14m395 80v12m-6-6h12M368 26v11m-5-5h10" stroke="#a897ee" stroke-width="4" stroke-linecap="round"/>
+<g stroke="#584c9c" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round">
+<g transform="translate(87 82) rotate(-10 35 26)"><rect x="4" y="4" width="68" height="51" rx="9" fill="#ac98ec"/><rect width="68" height="51" rx="9" fill="#fff"/><path d="M1 15h66M10 8h1m7 0h1m7 0h1"/><path d="M23 26l-7 6 7 6m22-12 7 6-7 6m-8-15-6 18" stroke="#8364eb" stroke-width="4"/></g>
+<g transform="translate(398 43) rotate(10 18 18)"><rect width="42" height="36" rx="10" fill="#fff"/><path d="M20 29 8 17C3 8 17 5 20 13 25 4 38 9 33 17Z" fill="#ff94ab" stroke-width="2.4"/></g>
+<path d="M370 221c48 2 38 29 70 15s-21-33-46-27" stroke="#7063bb"/>
+<g transform="translate(380 139)"><path d="M34 46Q5 39 3 10Q25 9 36 38Q20-2 41-17Q58 3 45 35Q58 6 80 10Q76 43 42 48" fill="#75d6aa"/><path d="M41 43 40 2m0 42 24-19m-30 18L17 24" stroke="#479473" stroke-width="2.3"/><path d="M14 47h54l-6 30q-1 6-8 6H28q-7 0-8-6Z" fill="#ffbf8d"/><path d="M56 48h12l-6 30q-1 5-9 5h-7q6-6 10-35" fill="#f39a83" stroke="none"/><rect x="10" y="41" width="62" height="12" rx="5" fill="#ffdaa2"/><path d="M28 61l2 11" stroke="#fff4cd"/></g>
+<path d="M211 152h101l9 32H206Z" fill="#a297e6"/>
+<g transform="rotate(-3 260 115)"><rect x="188" y="28" width="168" height="142" rx="20" fill="#aa99ef"/><path d="M324 30h10q19 0 20 19v13l-20-1Z" stroke="none" fill="#c9beff"/>
+<rect x="168" y="27" width="166" height="144" rx="20" fill="url(#case)"/><rect x="182" y="41" width="138" height="103" rx="18" fill="#aea0f1"/>
+<rect x="187" y="47" width="128" height="93" rx="15" fill="url(#glass)"/><path d="M197 75V65q0-8 9-8h25" stroke="#a696fb" stroke-width="5"/>
+<path d="M226 82v12m51-12v12m-39 9q13 19 27 0" stroke="#f7fffd" stroke-width="7"/><path d="M210 103h11m62 0h11" stroke="#ff99c6" stroke-width="6"/>
+<path d="M190 156h24m86 0h10" stroke-width="5"/><path d="M344 103v26M344 138v5" stroke-width="4"/></g>
+<path d="M180 176h174l12 6v24H176v-23Z" fill="#a698e7"/><rect x="160" y="176" width="179" height="32" rx="7" fill="url(#case)"/><path d="M258 190h64" stroke-width="6"/><circle cx="179" cy="192" r="5" fill="#72deb8" stroke-width="2"/><path d="M194 192h12m141-6v12m8-12v12"/>
+<path d="M180 212h148l23 22v6H155v-7Z" fill="#aaa0e7"/><path d="M180 211h148l23 22H155Z" fill="#faf9ff"/>
+<path d="M181 217h141m-150 7h160" stroke="#9388d8" stroke-dasharray="7 5" stroke-width="3.5"/><path d="M221 229h53" stroke="#9388d8"/>
+<path d="M365 217q14-6 23 8t-11 12q-23 0-22-8t10-12" fill="url(#case)"/><path d="m367 219 3 5"/>
+</g><use href="#book" x="68" y="204" color="#a296ff"/><use href="#book" x="60" y="185" color="#83dfcf"/><use href="#book" x="72" y="166" color="#ffd17d"/>
+</svg>`
+const $=s=>document.querySelector(s),root=$('main'),key='learningSpeed:os-study-v1',esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+let listPage=0,db={done:[],r:{},last:0},local=true,view='home',lid=0,filterM=-1,filterL=-1,statusFilter=0,wrongFilter=0,session=null,step=0,alg=0,seq=0,byte=65,returnView='home',term=''
+try{db=JSON.parse(localStorage.getItem(key))||db}catch{local=false}
+function save(){
+ try{localStorage.setItem(key,JSON.stringify(db))}catch{local=false}
+}
+const qs=l=>bank.filter(q=>q.l===l),ls=m=>lessons.filter(l=>l.m===m),mq=m=>bank.filter(q=>lessons[q.l].m===m),done=q=>!!db.r[q.id],wrong=q=>!!db.r[q.id]?.wrong,miss=q=>!!db.r[q.id]?.count,pct=(a,b)=>Math.round(100*a/b),bar=(a,b)=>`<div class="bar"><i style="width:${pct(a,b)}%"></i></div>`
+const button=(action,label,css='btn',ico='')=>`<button type="button" class="${css}" data-do="${action}">${ico?icon(ico):''}${label}</button>`,primary=(a,l,i)=>button(a,l,'btn primary',i),back=(a,l)=>button(a,l,'back','back')
+const badge=m=>`<span class="badge ${modules[m][2]}">${icon(modules[m][3])}</span>`
+function switcher(labels,active,cmd){return '<div class="segment">'+labels.map((s,i)=>button(cmd+':'+i,s,i===active?'chosen':'')).join('')+'</div>'}
+function header(){
+ $ ('#study').classList.toggle('dark',!!db.dark)
+ const here=view==='quiz'?session.origin:view==='read'?'home':view
+ $('header').innerHTML=`<div class="wrap">${button('home',logo+'OS 自习室','brand')}<nav>${['学习首页','专项练习','错题本','学习进度'].map((n,i)=>{let v=['home','practice','wrong','progress'][i];return button(v,n,here===v?'active':'',['home','edit','wrong','chart'][i])}).join('')}</nav><div class="tools">${button('search','<span>搜索知识点</span><kbd>/</kbd>','search','search')}<button type="button" class="iconbtn" aria-label="切换明暗模式" title="切换明暗模式" data-do="dark">${icon(db.dark?'sun':'moon',22)}</button></div></div>`
+ $('.foot').innerHTML=(local?'进度保存在当前浏览器':'当前环境仅临时保存进度，请在「学习进度」复制进度码')+'　·　课堂题与讲义练习按知识点拆分改编'
+}
+function home(){
+ let h=Number(new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Shanghai',hour:'2-digit',hourCycle:'h23'}).format(new Date())),g=h<6?'夜深了':h<12?'上午好':h<14?'中午好':h<18?'下午好':'晚上好'
+ let d=db.done.length,n=lessons.length
+ return `<section class="hero">${art}<div class="herotext"><h1>${g}，欢迎回来！</h1><div class="meter"><div class="line"><span>已学习 <strong>${d}</strong> / ${n} 个知识点</span><strong>${pct(d,n)}%</strong></div>${bar(d,n)}</div><div class="bannerActions">${primary('continue',d===n?'回顾知识点':db.started?'继续学习':'开始学习','book')}${button('random','随机练习','btn','dice')}</div></div></section>
+ <div class="line sectionhead"><div class="row"><h2>知识模块</h2><span class="muted">共 ${modules.length} 个</span></div>${switcher(['<span title="网格视图" aria-label="网格视图">'+icon('grid')+'</span>','<span title="列表视图" aria-label="列表视图">'+icon('list')+'</span>'],db.list||0,'layout')}</div>
+ <div class="grid ${db.list?'list':''}">${modules.map(([name,desc,c],i)=>{
+ let a=ls(i),b=mq(i),read=a.filter(x=>db.done.includes(x.id)).length,count=b.filter(done).length
+ return button('lesson:'+(a.find(x=>!db.done.includes(x.id))||a[0]).id,`${badge(i)}<span class="descbox"><h3>${name}</h3><span class="desc">${desc}</span></span><span class="line meta"><span>${a.length} 个知识点 · ${b.length} 道题</span><span>${pct(read+count,a.length+b.length)}%</span></span>${bar(read+count,a.length+b.length)}<span class="chev">${icon('next',18)}</span>`,'card '+c)
+ }).join('')}</div>`
+}
+function lessonView(){
+ const l=lessons[lid],m=l.m
+ return back(session&&session.ref?'resume':'home',session&&session.ref?'返回答题':'学习首页')+`<div class="layout"><aside class="panel side"><h3 class="row">${badge(m)}${modules[m][0]}</h3>${ls(m).map(x=>button('lesson:'+x.id,x.title+icon(db.done.includes(x.id)?'check':'next',16),'lessonItem '+(x.id===lid?'chosen':''))).join('')}</aside><article class="panel"><div class="line responsive"><h1>${l.title}</h1><span class="tag">${db.done.includes(lid)?'已学完':qs(lid).length+' 道配套题'}</span></div><p class="tip">${l.tip}</p><ol>${l.steps.map(x=>'<li>'+x+'</li>').join('')}</ol><div class="example"><b>举个例子</b>${l.example}</div>${l.lab?'<div class="lab" aria-live="polite">'+lab(l.lab)+'</div>':''}<div class="actions">${session&&session.ref?button('resume','返回答题'):''}${button('mark',db.done.includes(lid)?'取消学完':'标记学完','btn','check')}${primary('related','学完，做配套题','edit')}</div></article></div>`
+}
+function simulate(a,s){
+ const input=sequences[s],frame=s===1?[1,2,3]:[null,null,null],stamp=[-3,-2,-1],rows=[{frame:[...frame],why:s===1?'页框预装了 1、2、3，预装不计缺页。':'三个页框都为空。先看第一次访问。',faults:0}]
+ input.forEach((v,i)=>{
+ let j=frame.indexOf(v),hit=j>=0,why=''
+ if(hit){why='命中页 '+v+'。'+['不用查看未来。','装入顺序保持不变。','把页 '+v+' 的最近访问时间更新为第 '+(i+1)+' 步。'][a]}
+ else{
+ j=frame.indexOf(null)
+ if(j>=0)why='还有空框，直接装入页 '+v+'。记一次缺页。'
+ else{
+ const score=a===0?frame.map(f=>{let t=input.indexOf(f,i+1);return t<0?Infinity:t}):stamp
+ j=score.indexOf(a===0?Math.max(...score):Math.min(...score))
+ why=(a===0?frame.map((x,k)=>'页 '+x+(score[k]===Infinity?' 不再出现':' 下次在第 '+(score[k]+1)+' 步')).join('，')+'。':a===1?'页 '+frame[j]+' 最早装入。':'页 '+frame[j]+' 最久没有使用。')+'换出页 '+frame[j]+'，装入页 '+v+'。'
+ }
+ frame[j]=v
+ }
+ if(!hit||a===2)stamp[j]=i
+ rows.push({frame:[...frame],why,hit,faults:rows.at(-1).faults+Number(!hit)})
+ })
+ return rows
+}
+function table(rows){return '<div class="scroll"><table>'+rows.map((r,i)=>'<tr>'+r.map((c,j)=>i*j?'<td>'+c+'</td>':'<th>'+c+'</th>').join('')+'</tr>').join('')+'</table></div>'}
+function lab(kind){
+ if(kind==='bits')return `<h3>动手试试 · 一个字节</h3><div class="bits">${Array.from({length:8},(_,i)=>{let b=1<<(7-i),on=byte&b;return button('bit:'+b,(on?1:0)+'<small>×'+b+'</small>',on?'on':'')}).join('')}</div><div class="line"><b>十进制值　${byte}</b>${button('bit:'+byte,'清零','textbtn')}</div>`
+ if(kind==='io')return `<h3>在同一条时间轴上看两台设备</h3>${table([['时段 / ms','0～10','10～25','25～30','30～35'],['CPU','A','B','空闲','A'],['I/O','空闲','A','A','空闲']])}<small>10～25 ms，CPU 和 I/O 同时工作。</small>`
+ if(kind==='schedule'){
+ let job=[[1,2,3,4,5],[2,4,3,5,1],[1,2,3,4,5,1,3,5,1,5,1,5,1,5,1,1,1,1,1],[2,5,1,3,4]][alg],t=0,ts=[],burst=[10,1,2,1,5]
+ let line=job.map(j=>{let b=alg===2?1:burst[j-1];t+=b;ts[j-1]=t;return `<span class="${modules[j-1][2]}" style="flex:${b}">P${j}</span>`}).join('')
+ return `<h3>调度 19 · 对比四种算法</h3><p class="muted">五个进程同时到达。RR 时间片为 1，优先级数字小者优先。</p><div class="row">${switcher(['FCFS','SJF','RR','优先级'],alg,'alg')}</div><div class="scroll"><div class="timeline" style="min-width:540px">${line}</div></div>${table([['进程','P1','P2','P3','P4','P5'],['服务时间',...burst],['优先级',3,1,3,4,2],['完成时刻',...ts],['带权周转',...ts.map((v,k)=>v/burst[k])]])}<b>平均周转 ${(ts.reduce((a,b)=>a+b)/5).toFixed(2)}　平均带权周转 ${(ts.reduce((s,x,i)=>s+x/burst[i],0)/5).toFixed(2)}</b>`
+ }
+ let r=simulate(alg,seq),s=r[step],a=sequences[seq],cols=a.map((v,i)=>button('step:'+(i+1),v,'textbtn '+(step===i+1?'now':'')))
+ return `<h3>逐步演示 · 3 个页框</h3><div class="row">${switcher(algs,alg,'alg')}${select('seq',['填空 1 · 空页框','虚存 15 · 预装三页','自测 E3 · 空页框'],seq)}</div><small>点访问序列里的数字跳到那一步，切换算法可对比同一步。</small>
+ ${table([['访问',...cols],...[0,1,2,3].map(n=>[n===3?'结果':'框 '+(n+1),...a.map((v,i)=>i>=step?'·':n===3?(r[i+1].hit?'<span class="good">中</span>':'<span class="bad">缺</span>'):r[i+1].frame[n]??'–')])])}
+ <div class="row"><b>第 ${step} / ${a.length} 步</b><span class="tag">缺页 ${s.faults} 次${step?' · '+(s.faults/step*100).toFixed(1)+'%':''}</span></div><p>页框　${s.frame.map(v=>v??'空').join('　')} </p><p>${s.why}</p><div class="row">${button('step:0','重置','textbtn')}${step?button('step:'+(step-1),'上一步'):''}${primary('step:'+(step===a.length?0:step+1),step===a.length?'重新演示':'下一步')}</div>`
+}
+function select(id,arr,val){
+ return `<select aria-label="${({seq:'演示题目',module:'模块',topic:'知识点',status:'答题状态'})[id]}" data-select="${id}">${arr.map((x,i)=>{let [v,t]=Array.isArray(x)?x:[i,x];return `<option value="${v}" ${v===val?'selected':''}>${t}</option>`}).join('')}</select>`
+}
+function filtered(){
+ return bank.filter(q=>(filterM<0||lessons[q.l].m===filterM)&&(filterL<0||q.l===filterL)&&(view==='wrong'?(wrongFilter?!wrong(q)&&miss(q):wrong(q)):statusFilter===1?!done(q):statusFilter===2?done(q):true))
+}
+function entry(q,cmd='single'){
+ let r=db.r[q.id]
+ return button(cmd+':'+q.id,`<div class="row meta"><span class="tag">${q.src}</span>${lessons[q.l].title} · ${q.opts?(q.opts.length===2?'判断':'选择'):'填空'}${r?(r.wrong?'<span class="bad">待订正 · 错 '+r.count+' 次</span>':'<span class="good">已答对</span>'):''}</div>${esc(q.title)}`,'entry')
+}
+function collection(){
+ let w=view==='wrong',a=filtered()
+ listPage=Math.max(0,Math.min(listPage,Math.ceil(a.length/8)-1))
+ return `<div class="line responsive"><h1>${w?'错题本':'专项练习'}</h1>${w?switcher(['待订正 '+bank.filter(wrong).length,'已订正 '+bank.filter(q=>miss(q)&&!wrong(q)).length],wrongFilter,'wf'):''}</div><div class="row filters">
+ ${select('module',[[-1,'全部模块'],...modules.map((m,i)=>[i,m[0]])],filterM)}
+ ${select('topic',[[-1,'全部知识点'],...lessons.filter(l=>filterM<0||l.m===filterM).map(l=>[l.id,l.title])],filterL)}
+ ${w?'':select('status',['全部状态','未做过','已作答'],statusFilter)}</div>
+ <section class="panel">${a.length?`<div class="line responsive"><b>共 ${a.length} 道题</b><div class="row">${filterL>=0?button('lesson:'+filterL,'先看讲解','textbtn'):''}${button('shuffle','随机练习','btn','dice')}${primary('batch',w?'逐题重练':'顺序练习','edit')}</div></div>${a.slice(listPage*8,listPage*8+8).map(q=>entry(q)).join('')}${a.length>8?`<div class="actions">${listPage>0?button('part:'+(listPage-1),'上一页'):''}<span class="tag">${listPage+1} / ${Math.ceil(a.length/8)}</span>${(listPage+1)*8<a.length?button('part:'+(listPage+1),'下一页'):''}</div>`:''}`:`<div class="center">${icon(w?'wrong':'edit',42)}<h2>${w?(wrongFilter?'还没有已订正的题':'目前没有待订正的题'):'当前筛选下没有题目'}</h2><p class="muted">${w?'答错的题会自动加入错题本，重新答对后移至「已订正」。':'可以切换答题状态，重新练习已做过的题。'}</p>${primary('practice','查看全部练习')}</div>`}</section>`
+}
+function begin(a,origin=view,lessonId=-1){
+ if(!a.length)return
+ session={a,pos:0,origin,lessonId,answers:[],ref:false}
+ go('quiz')
+}
+function compare(q,v){
+ v=String(v).trim().normalize('NFKC').replaceAll('−','-')
+ if(q.opts)return q.answer.normalize('NFKC').replaceAll('−','-')===v
+ if(/[A-F]/.test(q.answer))return v.toUpperCase().replace(/^0X/,'').replace(/H$/,'').replace(/^0+/,'')===q.answer.replace(/^0+/,'')
+ if(q.title.includes('百分之'))v=v.replace(/%$/,'')
+ return /^[-+]?([0-9]+([.][0-9]*)?|[.][0-9]+)$/.test(v)&&Number(q.answer)===Number(v)
+}
+function respond(raw){
+ let s=session,q=s.a[s.pos]
+ if(!q||s.answers[s.pos]||!String(raw).trim())return
+ const ok=compare(q,raw),r=db.r[q.id]||{tries:0,count:0}
+ s.answers[s.pos]={raw,ok}
+ db.r[q.id]={tries:r.tries+1,count:r.count+Number(!ok),wrong:!ok}
+ save();render(false)
+}
+function quiz(){
+ let s=session,{a,pos,answers,lessonId,origin}=s,q=a[pos],ans=answers[pos]
+ if(!q){
+ let bad=a.filter((x,i)=>!answers[i].ok),n=lessons[lessonId+1]
+ return `<section class="panel center quiz"><span class="tag">本轮完成</span><h1 style="margin:18px 0">答对 ${a.length-bad.length} / ${a.length} 题</h1><p>${bad.length?'答错的 '+bad.length+' 道题已记录，可立即重练。':'本轮全部答对！'}</p><div class="row">${button('exit','结束练习')}${button('wrong','查看错题本') }${button('again','再来一遍')}${bad.length?primary('retry','重练本轮错题'):lessonId>=0&&n?primary('lesson:'+n.id,'下一知识点'):primary('progress','查看进度')}</div></section>`
+ }
+ let l=lessons[q.l]
+ return `<div class="quiz">${back('exit',origin==='read'?'返回知识点':origin==='wrong'?'返回错题本':origin==='home'?'返回首页':origin==='search'?'返回搜索':'返回题库')}
+ <article class="panel"><div class="line responsive" style="margin-bottom:14px"><div class="row"><span class="tag">${q.src}</span><small>${l.title}</small></div><b>${pos+1} / ${a.length}</b></div>${bar(pos+Number(!!ans),a.length)}<h2>${esc(q.title)}</h2>
+ ${q.opts?q.opts.map((v,i)=>`<button type="button" data-do="answer:${i}" ${ans?'disabled':''} class="opt ${ans?v===q.answer?'good':ans.raw===v?'bad':'':''}"><span>${'ABCD'[i]}</span>${esc(v)}${ans&&v===q.answer?icon('check'):''}</button>`).join(''):`<form class="row" id="fill"><input aria-label="填写答案" autocomplete="off" maxlength="80" required class="field" id="blank" placeholder="填写答案，无需单位" value="${ans?esc(ans.raw):''}" ${ans?'disabled':''}>${ans?'':'<button class="btn primary">提交答案</button>'}</form>`}
+ ${ans?`<div role="status" class="feedback ${ans.ok?'good':'bad'}"><b>${ans.ok?'回答正确':'回答有误，已加入错题本'}</b><p>正确答案　<strong>${esc(q.answer)}</strong></p><p>${esc(q.why)}</p></div>`:''}
+ <div class="line responsive" style="margin-top:24px">${button('ref','查看知识点','textbtn','book')}<div class="row">${pos?button('previous','上一题'):''}${ans?primary('next',pos+1===a.length?'查看结果':'下一题'):''}</div></div></article></div>`
+}
+function code(){
+ return 'OS1.'+[db.done.join('-'),db.last,...Object.entries(db.r).map(([i,r])=>[i,r.tries,r.count,+r.wrong].join(','))].join('|')
+}
+function restore(v,quiet=false){
+ try{
+ if(!/^OS1[.][0-9,|-]+$/.test(v))throw 0
+ let [a,b,...rows]=v.slice(4).split('|'),d=a?a.split('-').map(Number):[],r={}
+ if(!Number.isInteger(+b)||!lessons[+b]||d.some(i=>!lessons[i])||new Set(d).size!==d.length)throw 0
+ for(let row of rows){
+ let [i,t,n,w]=row.split(',').map(Number)
+ if(!Number.isInteger(i)||!bank[i]||!Number.isSafeInteger(t)||t<1||!Number.isInteger(n)||n<0||n>t||![0,1].includes(w)||w>n||(!w&&n===t))throw 0
+ r[i]={tries:t,count:n,wrong:!!w}
+ }
+ Object.assign(db,{done:d,last:+b,r,started:true});if(!quiet){save();render(false);$('#msg').textContent='进度已恢复'}
+ }catch{if(!quiet)$('#msg').textContent='进度码无效，请检查是否复制完整。'}
+}
+function progress(){
+ let a=bank.filter(done).length,w=bank.filter(wrong).length
+ return `<h1>学习进度</h1><div class="stats">${[['已学知识点',db.done.length+' / '+lessons.length],['已做题目',a+' / '+bank.length],['最近一次答对率',a?pct(a-w,a)+'%':'—'],['待订正',w+' 题']].map(([t,v])=>`<div class="panel"><small>${t}</small><strong>${v}</strong></div>`).join('')}</div>
+ <section class="panel"><h2>模块进度</h2><p class="muted">每学完一个知识点或首次作答一道题，模块进度都会增加。答对率按每道已做题的最近一次结果计算。</p>
+ ${modules.map(([name,desc,c],i)=>{let a=ls(i),b=mq(i),d=a.filter(l=>db.done.includes(l.id)).length,t=b.filter(done).length,w=b.filter(wrong).length
+ return `<div class="entry ${c}"><div class="line responsive"><b>${name}</b><div class="row"><small>已学 ${d}/${a.length}　已做 ${t}/${b.length}　待订正 ${w}</small>${button('practiceM:'+i,'练习','textbtn')}</div></div>${bar(d+t,a.length+b.length)}</div>`}).join('')}</section>
+ <section class="panel"><h2>保存与迁移</h2><p>在另一台设备上复习，或当前浏览器无法保存记录时，复制下方进度码。下次粘贴进度码即可恢复。</p><textarea class="searchbox" id="transfer" aria-label="进度码" rows="3">${code()}</textarea><div class="row">${button('copy','复制进度码')}${button('restore','用进度码覆盖当前记录')}<span id="msg" role="status"></span></div></section>`
+}
+function matches(){
+ let t=term.trim().toLowerCase(),results=lessons.filter(l=>[modules[l.m][0],l.title,l.tip,l.steps.join(''),l.example].join(' ').toLowerCase().includes(t)),questions=t?bank.filter(q=>(q.src+q.title).toLowerCase().includes(t)):[]
+ return `<section class="panel"><h3>知识点 · ${results.length}</h3>${results.map(l=>button('lesson:'+l.id,modules[l.m][0]+'　'+l.title,'entry')).join('')}${t?'<h3 style="margin-top:20px">题目 · '+questions.length+'</h3>'+questions.map(q=>entry(q)).join(''):''}${!results.length&&!questions.length?'<p>没有找到相关内容，试试“缺页”“调度”或题号。</p>':''}</section>`
+}
+function searchView(){return back('home','学习首页')+'<div class="panel"><h2>搜索知识点和题目</h2><input class="field searchbox" id="term" aria-label="搜索" placeholder="输入关键词，如 OPT、字节、调度 19" value="'+esc(term)+'"></div><div id="results">'+matches()+'</div>'}
+function go(v){view=v;render(true)}
+function render(top){
+ header()
+ root.innerHTML=({home,read:lessonView,practice:collection,wrong:collection,quiz,progress,search:searchView})[view]()
+ if(top)window.scrollTo(0,0)
+ if(view==='search')$('#term').focus()
+}
+function openLesson(i){
+ lid=i;db.last=i;db.started=true;save();step=0;seq=0
+ let l=lessons[i]
+ alg=l.lab==='pages'?Math.max(0,algs.findIndex(a=>l.title.startsWith(a))):l.title.includes('轮转')?2:l.title.includes('分级')?3:0
+ go('read')
+}
+function marked(){if(!db.done.includes(lid))db.done.push(lid);save()}
+function shuffle(a){let b=[...a];for(let i=b.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b}
+function act(cmd){
+ let [k,v]=cmd.split(':'),i=Number(v),s=session
+ if(['home','practice','progress','wrong','search','practiceM'].includes(k)){
+ listPage=0;filterL=-1;filterM=k==='practiceM'?i:-1;statusFilter=0;wrongFilter=0;session=null;term='';go(k==='practiceM'?'practice':k);return
+ }
+ switch(k){
+ case 'dark':db.dark=!db.dark;save();header();break
+ case 'layout':db.list=i;save();render(false);break
+ case 'continue':{let l=lessons[db.last];if(db.done.includes(l.id)&&qs(l.id).some(q=>!done(q)))begin(qs(l.id).filter(q=>!done(q)),'read',l.id);else openLesson(!db.done.includes(l.id)?l.id:lessons.find(x=>!db.done.includes(x.id))?.id??0);break}
+ case 'lesson':openLesson(i);break
+ case 'mark':if(db.done.includes(lid)){db.done=db.done.filter(x=>x!==lid);save()}else marked();render(false);break
+ case 'related':marked();begin(qs(lid),'read',lid);break
+ case 'random':begin(shuffle(bank).slice(0,10));break
+ case 'single':begin([bank[i]]);break
+ case 'batch':begin(filtered());break
+ case 'shuffle':begin(shuffle(filtered()).slice(0,10));break
+ case 'answer':respond(s.a[s.pos].opts[i]);break
+ case 'previous':s.pos--;render(true);break
+ case 'next':s.pos++;render(true);break
+ case 'ref':s.ref=true;openLesson(s.a[s.pos].l);break
+ case 'resume':s.ref=false;go('quiz');break
+ case 'exit':session=null;if(s.origin==='read')openLesson(s.lessonId);else go(s.origin);break
+ case 'again':begin(s.a,s.origin,s.lessonId);break
+ case 'retry':begin(s.a.filter((q,i)=>!s.answers[i].ok),s.origin,s.lessonId);break
+ case 'part':listPage=i;render(true);break
+ case 'wf':listPage=0;wrongFilter=i;render(false);break
+ case 'bit':case 'step':case 'alg':if(k==='step')step=i;else if(k==='alg')alg=i;else byte^=i;$('.lab').innerHTML=lab(lessons[lid].lab);break
+ case 'copy':{let el=$('#transfer');el.value=code();el.select();$('#msg').textContent='已选中进度码，请复制';try{navigator.clipboard.writeText(el.value).then(()=>{if($('#msg'))$('#msg').textContent='已复制'}).catch(()=>{})}catch{}break}
+ case 'restore':restore($('#transfer').value.trim());break
+ }
+}
+document.addEventListener('click',e=>{let b=e.target.closest('[data-do]');if(b&&!b.disabled)act(b.dataset.do)})
+document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='fill')respond($('#blank').value)})
+document.addEventListener('input',e=>{if(e.target.id==='term'){term=e.target.value;$('#results').innerHTML=matches()}})
+document.addEventListener('change',e=>{
+ let t=e.target.dataset.select,v=Number(e.target.value)
+ if(!t)return
+ listPage=0
+ if(t==='seq'){seq=v;step=0;$('.lab').innerHTML=lab('pages');return}
+ if(t==='module'){filterM=v;filterL=-1}
+ if(t==='topic')filterL=v
+ if(t==='status')statusFilter=v
+ render(false)
+})
+document.addEventListener('keydown',e=>{if(e.key==='/'&&!['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName)){e.preventDefault();act('search')}if(e.key==='Escape'&&view==='search')act('home')})
+render(false)
+
+
+})();
+</script>
+</body>
+</html>
