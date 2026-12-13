@@ -28,10 +28,7 @@ jobs:
       - name: Check study content and progress compatibility
         run: node tests/study.cjs
       - name: Stage the static site
-        run: |
-          mkdir -p _site/content
-          cp index.html app.js styles.css _site/
-          cp content/{lessons,methods,questions}.js _site/content/
+        run: node scripts/stage.cjs
       - uses: actions/upload-pages-artifact@v4
         with:
           path: _site

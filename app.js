@@ -47,7 +47,7 @@ const art=`<svg class="art" viewBox="0 0 530 270" fill="none" aria-hidden="true"
 </g><use href="#book" x="68" y="204" color="#a296ff"/><use href="#book" x="60" y="185" color="#83dfcf"/><use href="#book" x="72" y="166" color="#ffd17d"/>
 </svg>`
 const $=s=>document.querySelector(s),root=$('main'),key='learningSpeed:os-study-v1',esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
-let listPage=0,db={done:[],r:{},last:0},local=true,view='home',lid=0,filterM=-1,filterL=-1,statusFilter=0,wrongFilter=0,session=null,step=0,alg=0,seq=0,byte=65,returnView='home',term=''
+let listPage=0,db={done:[],r:{},last:0},local=true,view='home',lid=0,filterM=-1,filterL=-1,statusFilter=0,wrongFilter=0,session=null,seq=0,labMode,term=''
 try{db=JSON.parse(localStorage.getItem(key))||db}catch{local=false}
 function save(){
  try{localStorage.setItem(key,JSON.stringify(db))}catch{local=false}
@@ -63,6 +63,7 @@ function header(){
  $('.foot').innerHTML=(local?'进度保存在当前浏览器':'当前环境仅临时保存进度，请在「学习进度」复制进度码')+'　·　课堂题、复习讲义与答疑改编'
 }
 const byMethod = new Map(methods.map(m => [m.id, m]))
+bank.sort((a,b)=>a.id-b.id)
 for (const q of bank) q.l = byMethod.get(q.method).lesson
 const practiceSet = m => bank.filter(q => q.method === m.id)
 const methodsOf = id => methods.filter(m => m.lesson === id)
@@ -133,56 +134,58 @@ function home(){
  let h=Number(new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Shanghai',hour:'2-digit',hourCycle:'h23'}).format(new Date())),g=h<6?'夜深了':h<12?'上午好':h<14?'中午好':h<18?'下午好':'晚上好'
  let d=db.done.length,n=lessons.length
  return `<section class="hero">${art}<div class="herotext"><h1>${g}，欢迎回来！</h1><div class="meter"><div class="line"><span>已学习 <strong>${d}</strong> / ${n} 个知识点</span><strong>${pct(d,n)}%</strong></div>${bar(d,n)}</div><div class="bannerActions">${primary('continue',d===n?'回顾知识点':db.started?'继续学习':'开始学习','book')}${button('random','随机练习','btn','dice')}</div></div></section>
- <button type="button" class="homeguide" data-do="guide">${icon('book',22)}<b>解题方法</b><small>${methods.length} 种题型 · 分步例题与同类练习</small>${icon('next')}</button>
+ <div class="paths"><button type="button" class="homeguide" data-do="labs">${icon('cpu',22)}<b>互动实验室</b><small>${Lab.catalog.size} 个知识点 · 动画与自测</small>${icon('next')}</button>
+ <button type="button" class="homeguide" data-do="guide">${icon('book',22)}<b>解题方法</b><small>${methods.length} 种题型 · 分步例题与同类练习</small>${icon('next')}</button></div>
  <div class="line sectionhead"><div class="row"><h2>知识模块</h2><span class="muted">共 ${modules.length} 个</span></div>${switcher(['<span title="网格视图" aria-label="网格视图">'+icon('grid')+'</span>','<span title="列表视图" aria-label="列表视图">'+icon('list')+'</span>'],db.list||0,'layout')}</div>
  <div class="grid ${db.list?'list':''}">${modules.map(([name,desc,c],i)=>{
  let a=ls(i),b=mq(i),read=a.filter(x=>db.done.includes(x.id)).length,count=b.filter(done).length
  return button('lesson:'+(a.find(x=>!db.done.includes(x.id))||a[0]).id,`${badge(i)}<span class="descbox"><h3>${name}</h3><span class="desc">${desc}</span></span><span class="line meta"><span>${a.length} 个知识点 · ${b.length} 道题</span><span>${pct(read+count,a.length+b.length)}%</span></span>${bar(read+count,a.length+b.length)}<span class="chev">${icon('next',18)}</span>`,'card '+c)
  }).join('')}</div>`
 }
+function labIndex(){
+  return back('home','学习首页')+`<section class="panel labintro">
+    <div><h1>互动实验室</h1><p>选一个知识点，先猜下一步，再播放验证。看懂后练 2～3 道题，优先复习错题。</p>
+    ${primary('watch:'+db.last,db.started?'上次学到的知识点':'从位与字节开始','book')}</div>
+    <img src="images/lab.png" width="1536" height="1024" style="height:auto" alt="处理器、内存条与机械硬盘"></section>
+    <div class="labindex">${modules.map(([name],i)=>`<section class="panel"><h2 class="row">${badge(i)}${name}</h2>
+      ${ls(i).map(l=>{
+        const questions=qs(l.id),count=questions.filter(q=>done(q)&&!wrong(q)).length
+        return button('watch:'+l.id,`<span>${l.title}<small>${Lab.catalog.get(l.id).title} · 已答对 ${count}/${questions.length}</small></span>${icon('next')}`,'entry')
+      }).join('')}</section>`).join('')}</div>`
+}
+function quickQuestions(id){
+  const level=q=>wrong(q)?0:done(q)?2:1
+  const ordered=shuffle(qs(id)).sort((a,b)=>level(a)-level(b))
+  const chosen=[]
+  for(const rank of [0,1,2]){
+    const group=ordered.filter(q=>level(q)===rank)
+    for(const q of group)if(!chosen.some(x=>q.method===x.method))chosen.push(q)
+    for(const q of group)if(!chosen.includes(q))chosen.push(q)
+  }
+  return chosen.slice(0,3)
+}
 function lessonView(){
- const l=lessons[lid],m=l.m
- return back(session?.ref?'resume':guideReturn==='guide'?'backGuide':guideReturn,session?.ref?'返回答题':guideReturn==='guide'?'返回解题方法':guideReturn==='search'?'返回搜索':'学习首页')+`<div class="layout"><aside class="panel side"><h3 class="row">${badge(m)}${modules[m][0]}</h3>${ls(m).map(x=>button('lesson:'+x.id,x.title+icon(db.done.includes(x.id)?'check':'next',16),'lessonItem '+(x.id===lid?'chosen':''))).join('')}</aside><article class="panel"><div class="line responsive"><h1>${l.title}</h1><span class="tag">${db.done.includes(lid)?'已学完':qs(lid).length+' 道配套题'}</span></div><p class="tip">${l.tip}</p><ol>${l.steps.map(x=>'<li>'+x+'</li>').join('')}</ol><div class="example"><b>举个例子</b>${l.example}</div>${l.lab?'<div class="lab" aria-live="polite">'+lab(l.lab)+'</div>':''}<h2>这类题怎么做</h2>${methodsOf(lid).map((m,i)=>methodCard(m,'lesson',i===0)).join('')}<div class="actions">${session&&session.ref?button('resume','返回答题'):''}${button('mark',db.done.includes(lid)?'取消学完':'标记学完','btn','check')}${primary('related','学完，做配套题','edit')}</div></article></div>`
+  const l=lessons[lid],m=l.m
+  const target=session?.ref?'resume':guideReturn==='guide'?'backGuide':guideReturn
+  const label={resume:'返回答题',backGuide:'返回解题方法',search:'返回搜索',labs:'返回互动实验室',home:'学习首页'}[target]
+  const quick=session?.ref?button('resume','返回答题'):primary('quick','快速自测 · '+Math.min(3,qs(lid).length)+' 题','edit')
+  const demo=Lab.catalog.has(lid)?`<section class="lab" aria-label="互动演示">${Lab.start(lid,seq,labMode)}</section>
+    <div class="lablearn">${button('explain','看解题步骤','textbtn','book')}${quick}</div>`:''
+  return back(target,label)+`<div class="layout">
+    <aside class="panel side"><h3 class="row">${badge(m)}${modules[m][0]}</h3>
+      ${ls(m).map(x=>button('lesson:'+x.id,x.title+icon(db.done.includes(x.id)?'check':'next',16),'lessonItem '+(x.id===lid?'chosen':''))).join('')}
+    </aside>
+    <article class="panel"><div class="line responsive"><h1>${l.title}</h1>
+      <span class="tag">${db.done.includes(lid)?'已学完':qs(lid).length+' 道配套题'}</span></div>
+      <p class="tip">${l.tip}</p>${demo}
+      <ol>${l.steps.map(x=>'<li>'+x+'</li>').join('')}</ol>
+      <div class="example"><b>举个例子</b>${l.example}</div>
+      <h2 id="explain">这类题怎么做</h2>${methodsOf(lid).map((m,i)=>methodCard(m,'lesson',i===0)).join('')}
+      <div class="actions">${session?.ref?primary('resume','返回答题'):button('mark',db.done.includes(lid)?'取消学完':'标记学完','btn','check')+primary('related','学完，做配套题','edit')}</div>
+    </article></div>`
 }
-function simulate(a,s){
- const input=sequences[s],frame=s===1?[1,2,3]:[null,null,null],stamp=[-3,-2,-1],rows=[{frame:[...frame],why:s===1?'页框预装了 1、2、3，预装不计缺页。':'三个页框都为空。先看第一次访问。',faults:0}]
- input.forEach((v,i)=>{
- let j=frame.indexOf(v),hit=j>=0,why=''
- if(hit){why='命中页 '+v+'。'+['不用查看未来。','装入顺序保持不变。','把页 '+v+' 的最近访问时间更新为第 '+(i+1)+' 步。'][a]}
- else{
- j=frame.indexOf(null)
- if(j>=0)why='还有空框，直接装入页 '+v+'。记一次缺页。'
- else{
- const score=a===0?frame.map(f=>{let t=input.indexOf(f,i+1);return t<0?Infinity:t}):stamp
- j=score.indexOf(a===0?Math.max(...score):Math.min(...score))
- why=(a===0?frame.map((x,k)=>'页 '+x+(score[k]===Infinity?' 不再出现':' 下次在第 '+(score[k]+1)+' 步')).join('，')+'。':a===1?'页 '+frame[j]+' 最早装入。':'页 '+frame[j]+' 最久没有使用。')+'换出页 '+frame[j]+'，装入页 '+v+'。'
- }
- frame[j]=v
- }
- if(!hit||a===2)stamp[j]=i
- rows.push({frame:[...frame],why,hit,faults:rows.at(-1).faults+Number(!hit)})
- })
- return rows
-}
+
 function table(rows){return '<div class="scroll"><table>'+rows.map((r,i)=>'<tr>'+r.map((c,j)=>i*j?'<td>'+c+'</td>':'<th>'+c+'</th>').join('')+'</tr>').join('')+'</table></div>'}
-function lab(kind){
- if(kind==='bits')return `<h3>动手试试 · 一个字节</h3><div class="bits">${Array.from({length:8},(_,i)=>{let b=1<<(7-i),on=byte&b;return button('bit:'+b,(on?1:0)+'<small>×'+b+'</small>',on?'on':'')}).join('')}</div><div class="line"><b>十进制值　${byte}</b>${button('bit:'+byte,'清零','textbtn')}</div>`
- if(kind==='io')return `<h3>在同一条时间轴上看两台设备</h3>${table([['时段 / ms','0～10','10～25','25～30','30～35'],['CPU','A','B','空闲','A'],['I/O','空闲','A','A','空闲']])}<small>10～25 ms，CPU 和 I/O 同时工作。</small>`
- if(kind==='schedule'){
- let job=[[1,2,3,4,5],[2,4,3,5,1],[1,2,3,4,5,1,3,5,1,5,1,5,1,5,1,1,1,1,1],[2,5,1,3,4]][alg],t=0,ts=[],burst=[10,1,2,1,5]
- let line=job.map(j=>{let b=alg===2?1:burst[j-1];t+=b;ts[j-1]=t;return `<span class="${modules[j-1][2]}" style="flex:${b}">P${j}</span>`}).join('')
- return `<h3>调度 19 · 对比四种算法</h3><p class="muted">五个进程同时到达。RR 时间片为 1，优先级数字小者优先。</p><div class="row">${switcher(['FCFS','SJF','RR','优先级'],alg,'alg')}</div><div class="scroll"><div class="timeline" style="min-width:540px">${line}</div></div>${table([['进程','P1','P2','P3','P4','P5'],['服务时间',...burst],['优先级',3,1,3,4,2],['完成时刻',...ts],['带权周转',...ts.map((v,k)=>v/burst[k])]])}<b>平均周转 ${(ts.reduce((a,b)=>a+b)/5).toFixed(2)}　平均带权周转 ${(ts.reduce((s,x,i)=>s+x/burst[i],0)/5).toFixed(2)}</b>`
- }
- let r=simulate(alg,seq),s=r[step],a=sequences[seq],cols=a.map((v,i)=>button('step:'+(i+1),v,'textbtn '+(step===i+1?'now':'')))
- return `<h3>逐步演示 · 3 个页框</h3><div class="row">${switcher(algs,alg,'alg')}${select('seq',['填空 1 · 空页框','虚存 15 · 预装三页','自测 E3 · 空页框'],seq)}</div><small>点访问序列里的数字跳到那一步，切换算法可对比同一步。</small>
- ${table([['访问',...cols],...[0,1,2,3].map(n=>[n===3?'结果':'框 '+(n+1),...a.map((v,i)=>i>=step?'·':n===3?(r[i+1].hit?'<span class="good">中</span>':'<span class="bad">缺</span>'):r[i+1].frame[n]??'–')])])}
- <div class="row"><b>第 ${step} / ${a.length} 步</b><span class="tag">缺页 ${s.faults} 次${step?' · '+(s.faults/step*100).toFixed(1)+'%':''}</span></div><p>页框　${s.frame.map(v=>v??'空').join('　')} </p><p>${s.why}</p><div class="row">${button('step:0','重置','textbtn')}${step?button('step:'+(step-1),'上一步'):''}${primary('step:'+(step===a.length?0:step+1),step===a.length?'重新演示':'下一步')}</div>
- <details class="method"><summary>同一序列，三种算法对照</summary>
- ${table([['算法','缺页','命中','缺页率'],...algs.map((name,i)=>{
-   const n=simulate(i,seq).at(-1).faults
-   return [name,n,a.length-n,Number((100*n/a.length).toFixed(2))+'%']
- })])}<small>预装页不计入访问次数。每种算法都从相同的初始状态开始。</small></details>`
-}
 function select(id,arr,val){
  return `<select aria-label="${({seq:'演示题目',guideModule:'筛选题型模块',module:'模块',topic:'知识点',status:'答题状态'})[id]}" data-select="${id}">${arr.map((x,i)=>{let [v,t]=Array.isArray(x)?x:[i,x];return `<option value="${v}" ${v===val?'selected':''}>${t}</option>`}).join('')}</select>`
 }
@@ -237,7 +240,7 @@ function quiz(){
  ${q.opts?q.opts.map((v,i)=>`<button type="button" data-do="answer:${i}" ${ans?'disabled':''} class="opt ${ans?v===q.answer?'good':ans.raw===v?'bad':'':''}"><span>${'ABCD'[i]}</span>${esc(v)}${ans&&v===q.answer?icon('check'):''}</button>`).join(''):`<form class="row" id="fill"><input aria-label="填写答案" autocomplete="off" maxlength="80" required class="field" id="blank" placeholder="填写答案，无需单位" value="${ans?esc(ans.raw):''}" ${ans?'disabled':''}>${ans?'':'<button class="btn primary">提交答案</button>'}</form>`}
  ${ans?`<div role="status" class="feedback ${ans.ok?'good':'bad'}"><b>${ans.ok?'回答正确':'回答有误，已加入错题本'}</b><p>正确答案　<strong>${esc(q.answer)}</strong></p><p>${esc(q.why)}</p></div>`:''}
  ${quizHelp(q,ans)}
- <div class="line responsive" style="margin-top:24px">${button('ref','查看知识点','textbtn','book')}<div class="row">${pos?button('previous','上一题'):''}${ans?primary('next',pos+1===a.length?'查看结果':'下一题'):''}</div></div></article></div>`
+ <div class="line responsive" style="margin-top:24px">${button('ref','看演示与知识点','textbtn','book')}<div class="row">${pos?button('previous','上一题'):''}${ans?primary('next',pos+1===a.length?'查看结果':'下一题'):''}</div></div></article></div>`
 }
 function code(){
  return 'OS1.'+[db.done.join('-'),db.last,...Object.entries(db.r).map(([i,r])=>[i,r.tries,r.count,+r.wrong].join(','))].join('|')
@@ -271,23 +274,22 @@ function matches(){
 function searchView(){return back('home','学习首页')+'<div class="panel"><h2>搜索知识点、解题方法和题目</h2><input class="field searchbox" id="term" aria-label="搜索" placeholder="输入关键词，如 OPT、字节、调度 19" value="'+esc(term)+'"></div><div id="results">'+matches()+'</div>'}
 function go(v){view=v;render(true)}
 function render(top){
+ Lab.stop()
  header()
- root.innerHTML=({home,guide,read:lessonView,practice:collection,wrong:collection,quiz,progress,search:searchView})[view]()
+ root.innerHTML=({home,labs:labIndex,guide,read:lessonView,practice:collection,wrong:collection,quiz,progress,search:searchView})[view]()
  if(top)window.scrollTo(0,0)
  if(view==='search')$('#term').focus()
  if(view==='guide' && openGuide && top) $('#guideResults details[open]')?.scrollIntoView({block:'start'})
 }
-function openLesson(i,sequence=0){
- lid=i;db.last=i;db.started=true;save();step=0;seq=sequence
- let l=lessons[i]
- alg=l.lab==='pages'?Math.max(0,algs.findIndex(a=>l.title.startsWith(a))):l.title.includes('轮转')?2:l.title.includes('分级')?3:0
+function openLesson(i,sequence=0,mode){
+ lid=i;db.last=i;db.started=true;save();seq=sequence;labMode=mode
  go('read')
 }
 function marked(){if(!db.done.includes(lid))db.done.push(lid);save()}
 function shuffle(a){let b=[...a];for(let i=b.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b}
 function act(cmd){
  let [k,v]=cmd.split(':'),i=Number(v),s=session
- if(['home','practice','progress','wrong','search','practiceM'].includes(k)){
+ if(['home','labs','practice','progress','wrong','search','practiceM'].includes(k)){
  listPage=0;filterL=-1;filterM=k==='practiceM'?i:-1;statusFilter=0;wrongFilter=0;session=null;term='';go(k==='practiceM'?'practice':k);return
  }
  if (k==='guide'||k==='showMethod') {
@@ -297,6 +299,9 @@ function act(cmd){
  }
  if (view!=='read' && view!=='quiz') guideReturn=view==='search'?'search':'home'
  switch(k){
+ case 'watch':guideReturn='labs';openLesson(i);$('.lab')?.scrollIntoView({block:'start'});break
+ case 'quick':begin(quickQuestions(lid),'read',lid);break
+ case 'explain':$('#explain').scrollIntoView({block:'start'});break
  case 'fromGuide':guideReturn='guide';openGuide=v;openLesson(byMethod.get(v).lesson);break
  case 'backGuide':go('guide');break
  case 'clearGuide':showGuide();break
@@ -317,14 +322,19 @@ function act(cmd){
  case 'answer':respond(s.a[s.pos].opts[i]);break
  case 'previous':s.pos--;render(true);break
  case 'next':s.pos++;render(true);break
- case 'ref':s.ref=true;openLesson(s.a[s.pos].l,s.a[s.pos].sequence);break
+ case 'ref':{
+   const q=s.a[s.pos]
+   s.ref=true
+   openLesson(q.l,q.sequence,q.demo)
+   $('.lab')?.scrollIntoView({block:'start'})
+   break
+ }
  case 'resume':s.ref=false;go('quiz');break
  case 'exit':session=null;if(s.origin==='read')openLesson(s.lessonId);else go(s.origin);break
  case 'again':begin(s.a,s.origin,s.lessonId);break
  case 'retry':begin(s.a.filter((q,i)=>!s.answers[i].ok),s.origin,s.lessonId);break
  case 'part':listPage=i;render(true);break
  case 'wf':listPage=0;wrongFilter=i;render(false);break
- case 'bit':case 'step':case 'alg':if(k==='step')step=i;else if(k==='alg')alg=i;else byte^=i;$('.lab').innerHTML=lab(lessons[lid].lab);break
  case 'copy':{let el=$('#transfer');el.value=code();el.select();$('#msg').textContent='已选中进度码，请复制';try{navigator.clipboard.writeText(el.value).then(()=>{if($('#msg'))$('#msg').textContent='已复制'}).catch(()=>{})}catch{}break}
  case 'restore':restore($('#transfer').value.trim());break
  }
@@ -339,7 +349,6 @@ document.addEventListener('change',e=>{
  if(!t)return
  listPage=0
  if(t==='guideModule'){guideModule=v;openGuide='';$('#guideResults').innerHTML=methodResults();return}
- if(t==='seq'){seq=v;step=0;$('.lab').innerHTML=lab('pages');return}
  if(t==='module'){filterM=v;filterL=-1}
  if(t==='topic')filterL=v
  if(t==='status')statusFilter=v

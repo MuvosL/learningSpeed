@@ -24,9 +24,22 @@ function run(test) {
 run(function validate() {
   assert.equal(byMethod.size,methods.length)
   assert.ok(bank.length>=82)
+  assert.equal(Lab.catalog.size,lessons.length)
+  act('labs')
+  assert.ok(root.innerHTML.includes('images/lab.png'))
   for(const [i,l] of lessons.entries()){
     assert.equal(l.id,i)
     assert.ok(modules[l.m] && methodsOf(i).length && qs(i).length,l.title)
+    const lab=Lab.catalog.get(i)
+    assert.ok(lab,l.title)
+    for(let v=0;v<Math.max(1,lab.choices.length);v++){
+      const frames=lab.build(v,0,65)
+      assert.ok(frames.length>1,lab.title)
+      for(const f of frames){
+        assert.ok(f.label&&f.note&&f.visual,lab.title)
+        assert.doesNotMatch(JSON.stringify(f),/NaN|undefined|Infinity/,lab.title)
+      }
+    }
   }
   for(const m of methods){
     assert.match(m.id,/^[A-Za-z0-9_-]+$/)
@@ -45,6 +58,7 @@ run(function validate() {
       assert.ok(q.title.includes(sequences[q.sequence].join('、')),q.title)
     }
     if(q.format)assert.equal(q.format,'hex')
+    if(q.demo!==undefined)assert.ok(Lab.catalog.get(q.l).choices[q.demo],q.title)
     if(q.opts){
       assert.ok(q.opts.length>=2 && q.opts.length<=4 && q.opts.includes(q.answer),q.title)
       assert.equal(q.opts.length,new Set(q.opts).size,q.title)
@@ -61,6 +75,24 @@ run(function validate() {
   assert.deepEqual([0,2].map(a=>simulate(a,1).at(-1).faults),[3,5])
   assert.deepEqual([1,2].map(a=>simulate(a,2).at(-1).faults),[6,7])
   assert.equal(simulate(0,0)[4].frame.join(','),'4,3,1')
+  const last=(id,v)=>Lab.catalog.get(id).build(v,0,65).at(-1)
+  for(const [v,t] of [190,180,260].entries())assert.ok(last(4,v).note.includes(t+' ms'))
+  for(const [v,t] of [85,45,104,40].entries())assert.ok(last(21,v).note.includes('共 '+t+' ms'))
+  for(const [v,t] of ['13.40','7.00','9.20','12.00'].entries())assert.ok(last(5,v).visual.includes(t))
+  assert.match(last(9,0).label,/死锁/)
+  assert.match(last(9,1).label,/完成/)
+  assert.match(last(11,0).label,/失败/)
+  assert.match(last(11,1).note,/420 K/)
+  assert.match(last(14,3).note,/0CEBC/)
+  assert.match(last(15,0).note,/401\.2/)
+  for(const [v,page] of [0,2,1].entries())assert.equal(last(16,v).label,'淘汰页 '+page)
+  act('labs')
+  act('watch:21')
+  act('quick')
+  assert.equal(session.a.length,3)
+  assert.equal(session.a[0].id,81)
+  act('exit')
+  act('home')
   act('single:71')
   act('ref')
   assert.equal(seq,1)

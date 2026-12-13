@@ -1,0 +1,108 @@
+.paths{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.paths .homeguide:first-child{background:var(--soft)}
+.labintro{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:0 0 0 5%;overflow:hidden;background:#f0e3ff;color:#322559}
+.labintro img{width:33%;max-width:330px;mask-image:linear-gradient(to right,transparent,#000 18%)}
+.labintro p{max-width:35em}
+.labindex{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.labindex section{margin:0;padding:22px}
+.labindex .entry{display:flex;gap:10px;align-items:center;font-weight:600}
+.labindex .entry span{flex:1}
+.labindex .entry small{display:block;font-weight:400}
+.labindex .entry svg{color:var(--v)}
+.lab{background:var(--bg);scroll-margin:14px;padding:18px;container-type:inline-size}
+.labhead,.lablabel,.transport,.modes,.tokens,.lane,.diskstage,.hole,.routeflow{display:flex;align-items:center;gap:8px}
+.labhead,.lablabel{justify-content:space-between}
+.lab .labhead h3{margin:0;font-size:1.08rem}
+.lab .tag,.lablabel small{white-space:nowrap}
+.modes,.transport{flex-wrap:wrap;gap:6px}
+.modes{margin:12px 0}
+.lab button,.transport select{min-height:36px;border-radius:10px;background:var(--paper);border:1px solid var(--line);padding:6px 12px;font-size:.91rem}
+.lab button:hover:not(:disabled){border-color:var(--v)}
+.lab button[aria-pressed=true],.lab button.now,.lab button.run,.lab .bits .on{background:#6349db;border-color:#6349db;color:white}
+.lab button:disabled{opacity:.48}
+.lab select{padding:5px 32px 5px 10px;min-height:36px;font-size:.9rem}
+.lab .transport select{margin-left:auto}
+.lab input[type=range]{width:100%;margin:6px 0;accent-color:var(--v);cursor:pointer;min-height:24px}
+.lablabel{margin:14px 0 8px}
+.scene{padding:14px 16px;background:var(--paper);border:1px solid var(--line);border-radius:14px;overflow:hidden;font-variant-numeric:tabular-nums}
+.reason{padding-top:10px;min-height:4em;line-height:1.75;font-size:.96rem}
+.scene .bits button{padding:12px 0}
+.scene .lit{outline:3px solid var(--good)}
+.metrics{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}
+.metrics>div,.tokens span,.routeflow div{padding:10px 6px;text-align:center;background:var(--bg);border-radius:10px;min-width:0}
+.metrics b{display:block;font-size:1.05rem}
+.tokens{margin:10px 0}
+.tokens span{flex:1;font-weight:600}
+.tokens small{opacity:.65}
+.tokens span.current,.routeflow div.here,.hole.picked{background:var(--soft);color:var(--v);box-shadow:inset 0 0 0 1px var(--v)}
+.tokens span.current{animation:pop .38s ease-out}
+.tokens.frames span{padding:15px 5px;font-size:1.18rem}
+.routeflow{position:relative;container-type:inline-size;padding:35px 0}
+.routeflow div{flex:1;padding:18px 0;font-weight:bold}
+.routeflow span{position:absolute;top:12px;background:var(--v);border-radius:50%;width:12px;height:12px;margin-left:-6px;animation:travel .46s ease-out}
+.lane{margin:12px 0}
+.lane small{width:36px}
+.track,.strip{display:flex;width:100%;border-radius:8px;position:relative;background:var(--bg);height:37px;align-items:stretch;overflow:hidden}
+.track{flex:1;background:repeating-linear-gradient(125deg,var(--bg),var(--bg) 5px,var(--line) 6px)}
+.strip{margin:12px 0}
+.track span,.strip span{display:grid;place-items:center;font-size:.9rem;white-space:nowrap;color:#24243b;font-weight:bold;overflow:hidden}
+.track span{position:absolute;top:0;bottom:0;border-right:1px solid var(--paper);transform-origin:left}
+.track span:last-of-type{animation:fill .4s ease-out}
+.lab.still *{animation:none!important}
+.track i{position:absolute;height:100%;border-left:2px solid var(--ink)}
+.strip span{animation:appear .35s}
+.violet{background:#c6baff}.mint{background:#92e4cf}.amber{background:#ffda87}.rose{background:#ffacc2}.sky{background:#a2dafa}
+.mapping{text-align:center;color:var(--v)}
+.hole{padding:6px 8px;border-radius:9px;font-size:.85rem}
+.hole .strip{flex:1;margin:0;height:17px;background:var(--line)}
+.hole>span{width:105px;text-align:right}
+.hole+.metrics{margin-top:14px}
+.platter{width:43%;max-width:216px;overflow:visible}
+.platter g{transform-origin:80px 80px;transform:rotate(var(--new));animation:spinDisk .65s ease-in-out}
+.platter text{font-weight:700;fill:#262339}
+.diskstage>div{flex:1;min-width:0}
+.scene td,.scene th{padding:4px;min-width:32px}
+.scene th{position:sticky;left:0;z-index:1}
+.scene table{border-collapse:separate;border-spacing:0}
+.scene td,.scene th{border-width:0 1px 1px 0}
+.scene tr:first-child>*{border-top-width:1px}
+.scene td:has(.now){background:var(--soft)}
+.scene tr>*:first-child{border-left-width:1px}
+.scene .scroll button{padding:0;min-height:30px;width:100%}
+.scene details{margin-top:12px}
+.scene summary{font-size:.92rem;padding:10px 0}
+.lablearn{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:14px 0 0}
+@keyframes pop{from{transform:translateY(-9px);opacity:.4}}
+@keyframes appear{from{opacity:.45}}
+@keyframes fill{from{transform:scaleX(.25)}}
+@keyframes spinDisk{from{transform:rotate(var(--old))}}
+@keyframes travel{from{transform:translateX(var(--from))}}
+@media(prefers-reduced-motion:reduce){.lab *{animation:none!important}}
+@media(max-width:740px){
+ .labindex,.paths{grid-template-columns:1fr;gap:8px}
+ .paths .homeguide+.homeguide{margin:0}
+ .labintro{padding:16px;gap:0}
+ .labintro img{width:35%;border-radius:16px}
+ .labintro p{font-size:.87rem;margin:0}
+ .labindex section{padding:16px}
+ .lab{padding:12px;margin:16px -6px}
+}
+@container(max-width:480px){
+ .scene{padding:10px}
+ .tokens{gap:4px}
+ .tokens span,.metrics b,.routeflow div{font-size:.86rem}
+ .metrics small,.bits small,.lablabel small,.labhead .tag{font-size:.74rem}
+ .strip span,.track span{font-size:.74rem}
+ .track span{font-size:.64rem}
+ .modes button,.transport button,.transport select{padding:6px 8px;font-size:.8rem}
+ .transport select{background-image:none}
+ .hole{font-size:.76rem}
+ .hole>span{width:82px}
+ .diskstage{flex-direction:column}
+ .diskstage>div{width:100%;text-align:center}
+ .platter{width:135px}
+ .scene .bits{gap:3px}
+ .lab .labhead h3{font-size:.96rem}
+ .metrics>div,.tokens span{padding:7px 2px}
+ .reason{font-size:.89rem}
+}
