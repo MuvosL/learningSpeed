@@ -2,3 +2,5 @@
 /materials/
 /_site/
 /.qa/
+/node_modules/
+/vendor/

@@ -1,47 +1,73 @@
-# OS 自习室
+# 速学自习室
 
-[打开自习室](https://muvosl.github.io/learningSpeed/) · [查看部署](https://github.com/MuvosL/learningSpeed/actions)
+[学习首页](https://muvosl.github.io/learningSpeed/) · [题库下载](https://muvosl.github.io/learningSpeed/#/library) · [SQL 实验室](https://muvosl.github.io/learningSpeed/#/database/sql) · [查看部署](https://github.com/MuvosL/learningSpeed/actions)
 
-直接打开 `index.html` 即可本地预览。网站按浏览器保存学习进度，跨设备或从本地预览迁移到线上时，在「学习进度」中复制和恢复进度码。
+首页可切换数据库和操作系统。先选专题，播放或拖动演示，再展开例题，按题型练习。答错的题会进入本科目的错题本。按 `/` 可以跨科目查找知识点、解法、练习和可下载文件。
 
-## 内容如何组织
+| 学科 | 专题 | 知识点 | 解题方法 | 练习题 |
+| --- | ---: | ---: | ---: | ---: |
+| [数据库](courses/database/) | 5 | 12 | 20 | 60 |
+| [操作系统](courses/os/) | 8 | 22 | 35 | 117 |
 
-- [知识点](content/lessons.js) 记录模块和知识点， [解题方法](content/methods.js) 记录识别线索、步骤和例题。
-- [题库](questions/) 按 8 个模块分文件，沿用全库唯一的数字编号。加载后按编号排序，历史进度码仍可恢复。
-- [交互演示](animations/) 通过知识点编号关联。播放器支持逐步、播放、暂停、变速、进度拖动和重置。快速自测优先选错题，再选未做题，同一优先级尽量覆盖不同题型。
-- [配图](images/) 保存公开插图。首页「互动实验室」连接演示、知识点和练习。
-- 本机 `materials/` 目录归档原始讲义、分享对话、原始页面和项目截图，已在 Git 中忽略。新资料放在这里，公开前只摘录和整理教学内容。请另行保留原件备份。
+- 数据库涵盖 E-R 图、关系代数、SQL、函数依赖和规范化。[属性闭包](https://muvosl.github.io/learningSpeed/#/database/read/8) 演示的最后一帧允许自选属性，检查推导和候选码。SQL 实验室另有 5 道可执行查询题。
+- 操作系统保留从位与字节到进程调度、页面置换、磁盘管理的课程。原有题号、`learningSpeed:os-study-v1` 和 `OS1.` 进度码继续生效。数据库用单独的 `DB1.` 进度码。
+- 学习记录保存在当前浏览器。要换设备或从本地迁移到网站，分别进入每个科目的「学习进度」复制、恢复进度码。恢复会覆盖该科目原有记录。
 
-## 怎么补题
+## 添加可下载的题目或资料
 
-1. 到 [题型文件](content/methods.js) 找到对应的 `id`。例如 `opt` 表示最佳页面置换。题型自带知识点编号、识别线索、步骤、例题、推演和检查提示。
-2. 在 [题库](questions/) 中选择所属模块，在 `bank.push(...)` 的右括号前追加一项，注意在前一项末尾补逗号。新题的 `id` 是全库题目总数，从 0 起连续编号。不要复用或改变已有编号。
-3. 在项目根目录运行 `node tests/study.cjs`。检查通过后提交到 main，GitHub Actions 会再次校验并发布静态文件。
+把可以公开的原件放进 [resources](resources/)，第一层目录名就是学科名。下级目录可按年份、题型等自行组织。只添加下载资料时，无需编写课程代码。
 
-以下为新增一道题的写法。示例编号只适用于全库原有 117 道题的情况。
+```text
+resources/
+  数据库/
+    catalog.json
+    …原版讲义.pdf
+    …知识点整理版.docx
+  高等数学/
+    期末试卷/
+      2026 年模拟卷.pdf
+```
 
-```js
+[索引脚本](scripts/resources.cjs) 按路径递归收录 PDF、Word、PowerPoint、Excel、ZIP、7Z、RAR、TXT、Markdown 和常见图片。仅放文件即可按学科、路径和原文件名搜索。支持多个关键词，以空格分隔。图片型试卷的题干也可手动补进检索词。
+
+每个学科可选一个 `catalog.json`。键为学科目录内的相对路径，用 `/` 分隔。值可包含显示标题、介绍、标签和题干关键词。参考 [数据库目录](resources/数据库/catalog.json)。文件名保留不变，点击文件图标、标题或下载按钮都能取回原件。
+
+```json
 {
-  "id": 117,
-  "method": "opt",
-  "src": "补充练习",
-  "title": "页框内是 1、2、3。调入 4 后还要访问 2、3、2，OPT 换出哪页？",
-  "opts": ["1", "2", "3"],
-  "answer": "1",
-  "why": "后续不再使用页 1，页 2 和 3 很快会用到，因此先换出 1。"
+  "期末试卷/2026 年模拟卷.pdf": {
+    "title": "高等数学期末模拟试卷",
+    "description": "含试题与参考解答。",
+    "tags": ["模拟试卷", "参考答案"],
+    "keywords": ["求函数的极限", "分部积分", "泰勒公式"]
+  }
 }
 ```
 
-- 选择或判断题提供 2～4 个不同的选项。`answer` 写选项原文。
-- 数字填空题省略 `opts`，答案用字符串。题干给出单位和精度。若问“百分之几”，答案填百分数的数值，例如 `"0.0061"`。
-- 十六进制填空题增加 `"format": "hex"`，答案用大写十六进制数字。答题时可加 0x、H 或前导零。
-- 复用已有页面置换演示时，在题目上加 `sequence`，依次用 0、1、2 表示填空 1、虚存 15、自测 E3。题干保留完整的顿号分隔序列。
-- 新题型在 `methods.js` 增加一个唯一的英文标识，`lesson` 指向 [知识点文件](content/lessons.js) 中的编号。新知识点也在末尾追加，并至少配一种题型和一道题。
+推送到 `main` 后会重新生成索引。本地预览前运行 `npm run index`，可同步更新 [content/resources.js](content/resources.js)。搜索只使用这些索引字段，不会逐份下载文件或自动识别扫描图上的文字。
 
-## 怎么扩展演示
+`resources/` 的内容会随仓库公开。个人讲义、截图、分享记录继续留在 Git 忽略的 `materials/` 中。构建只打包应用引用的静态文件、指定配图、SQL 引擎和可下载资源。数据库原版讲义署名编程张无忌，保留原件署名和禁止倒卖的说明。网站例题和练习按两份资料整理、拆分及改编，题源标记便于回查。
 
-在 [播放器](animations/player.js) 查看 `Lab.register` 接口。按已有示例给知识点指定一组模式，每种模式返回一组可单独重放的帧。每帧通过 `Lab.frame(步骤名, 图形 HTML, 解说)` 创建。题目可用 `demo` 选择初始模式，从 0 开始。新脚本在 `index.html` 中放到 `app.js` 之前。新增公开图片时在 [发布脚本](scripts/stage.cjs) 中明确列出文件。
+## 预览、测试与部署
 
-用 `node tests/study.cjs` 验证题目、解法、演示和旧进度。用 `node scripts/stage.cjs` 将公开文件复制到 `_site/` 预览。GitHub Actions 每次都在新的工作目录部署。
+使用 Node.js 24 和 npm。在项目根目录运行以下命令。
 
-题号来自课堂题、讲义自测和答疑中的可读内容，部分综合题拆分为多道小问。「举一反三」是新增变式练习。只把整理后的教学内容放入公开仓库，原始资料和个人记录无需上传。
+```sh
+npm ci --ignore-scripts
+npm run index
+npm test
+npm run build
+```
+
+构建会重建 `_site/`，同时为项目根目录的预览生成 `vendor/sql-engine.js`。双击 `_site/index.html` 可以学习和运行 SQL。浏览器可能直接预览本地 PDF。要检查线上同款下载行为，可用任意静态服务器托管 `_site/`。装有 Python 时可运行 `python -m http.server 8080 --bind 127.0.0.1 --directory _site`，再访问 [本地预览](http://127.0.0.1:8080/)。
+
+[GitHub Actions](.github/workflows/pages.yml) 在 `main` 推送或手动触发时按锁文件安装依赖，生成索引，运行测试，最后按 [GitHub Pages 工作流](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages) 发布 `_site/`。仓库 Pages 发布源选择 GitHub Actions。所有路径均相对站点根目录，使用哈希路由，刷新子页无需重写规则。
+
+[sql.js](https://github.com/sql-js/sql.js) 的内嵌 WebAssembly 在首次运行查询时按需加载。每次运行都在独立的 Web Worker 里新建内存库，使用同一份学生选课样例。浏览器只比较样例结果，忽略行序和列名，保留重复行和列顺序。查询不会上传。练习仅需单条查询，运行时间上限 5 秒，最多展示 50 行。
+
+## 扩展课程
+
+1. 在 `courses/<课程 ID>/` 定义 `modules`、`lessons`、`methods` 和 `bank`。参考 [数据库课程](courses/database/content.js)、[练习](courses/database/questions.js) 和 [操作系统分模块题库](courses/os/questions/)。知识点和练习题在各自科目内分别从 0 连续编号，新增时追加，已发布的编号保持不变。
+2. 每个题型有唯一的英文 `id`，通过 `lesson` 对应知识点。填写识别线索、分步方法、例题、推演与检查方法。每道练习用 `method` 关联解法，`src` 写来源，`why` 写解释。选择或判断题列 2～4 个不同的 `opts`，`answer` 为选项原文。数字填空题省略 `opts`，十六进制题加 `format: 'hex'`。
+3. 用 [Lab.register](animations/player.js) 为各知识点注册演示。每种模式返回由 `Lab.frame(步骤名, 图形 HTML, 解说)` 构成的帧数组。题目的 `demo` 可指定关联演示的起始模式，从 0 开始。
+4. 在该课所有脚本之后调用 [registerCourse](content/courses.js)，填写唯一的课程 ID、进度码前缀、学科名、图标及实验室配图。学科名与资料目录一致时会自动关联下载。参考 [注册示例](courses/database/register.js)。在 [index.html](index.html) 按科目依次加载脚本，每组以该科的注册脚本收尾。在 [发布脚本](scripts/stage.cjs) 中列出新增的公开配图。
+5. 用 [测试](tests/) 检查题型、演示、旧进度兼容和学习流程。新增课程时复用 `validateContent()`、`checkMethods()` 和 `completeLessons()` 补上覆盖。

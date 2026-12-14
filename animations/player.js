@@ -1,8 +1,22 @@
 // Each lesson produces a deterministic set of frames. Playback never changes quiz progress.
 const Lab = (() => {
-  const catalog = new Map()
+  let catalog = new Map(), options = {}
+  // Each course collects its own registrations, so lesson numbers stay local.
+  function collect(){
+    const registered = catalog
+    catalog = new Map()
+    return registered
+  }
+  function use(course){
+    stop()
+    catalog = course.labs
+    options = course.player || {}
+  }
   function register(ids,title,choices,build) {
-    for(const id of ids) catalog.set(id,{title,choices,build})
+    for(const id of ids){
+      if(catalog.has(id))throw Error('演示编号重复 '+id)
+      catalog.set(id,{title,choices,build})
+    }
   }
   const chips = (items,active=-1,kind='') => `<div class="tokens ${kind}">${items.map((x,i)=>
     `<span class="${i===active?'current':''}">${x}</span>`).join('')}</div>`
@@ -30,14 +44,14 @@ const Lab = (() => {
   }
   function display(){
     const f=frames[index]
-    return `<div class="lablabel"><b>${f.label}</b><small>${index} / ${frames.length-1}</small></div>
+    return `<div class="lablabel"><b>${f.label}</b><small>${index+1} / ${frames.length}</small></div>
       <div class="scene">${f.visual}</div><div class="reason" role="status">${f.note}</div>`
   }
   function panel(){
     const {title,choices}=catalog.get(id)
     return `<div class="labhead"><h3>${title}</h3><span class="tag">互动演示</span></div>
     ${choices.length>1?`<div class="modes">${choices.map((v,i)=>action('mode:'+i,v,'aria-pressed="'+(variant===i)+'"')).join('')}</div>`:''}
-    ${id>=17 && id<=19?`<select data-lab-input="seq" aria-label="演示题目">${['填空 1 · 空页框','虚存 15 · 预装三页','自测 E3 · 空页框'].map((s,i)=>`<option value="${i}" ${sequence===i?'selected':''}>${s}</option>`).join('')}</select>`:''}
+    ${options.sequences?.[id]?`<select data-lab-input="seq" aria-label="演示题目">${options.sequences[id].map((s,i)=>`<option value="${i}" ${sequence===i?'selected':''}>${s}</option>`).join('')}</select>`:''}
     <div class="frame">${display()}</div>
     <input type="range" aria-label="演示进度" data-lab-input="seek" value="${index}" min="0" max="${frames.length-1}">
     <div class="transport">${buttons()}</div>`
@@ -48,7 +62,7 @@ const Lab = (() => {
     index=0
     byte=65
     sequence=seq
-    variant=initial??({6:2,7:3,18:1,19:2,21:1}[id]||0)
+    variant=initial??options.defaults?.[id]??0
     build()
     return panel()
   }
@@ -92,7 +106,7 @@ const Lab = (() => {
     if(key==='reset'){index=0;byte=65;build()}
     if(key==='speed'){duration=v;if(running)play()}
     if(key==='mode'||key==='seq'||key==='bit'){
-      if(key==='mode'){variant=v;if(id<17||id>19)index=0}
+      if(key==='mode'){variant=v;if(!options.sequences?.[id])index=0}
       if(key==='seq'){sequence=v;index=0}
       if(key==='bit'){byte^=v;index=0}
       build()
@@ -113,5 +127,5 @@ const Lab = (() => {
     const key=event.target.dataset.labInput
     if(key && key!=='seek')handle(key+':'+event.target.value)
   })
-  return {register,catalog,start,stop,action,chips,stat,strip,frame}
+  return {register,collect,use,get catalog(){return catalog},start,stop,action,chips,stat,strip,frame}
 })()

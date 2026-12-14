@@ -1,0 +1,40 @@
+.sql-tabs,.sql-tables{display:flex;flex-wrap:wrap;gap:6px;margin:20px 0}
+.sql-tabs button,.sql-tables button{font-size:.92rem;font-weight:600;padding:9px 14px;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--muted)}
+.sql-tabs span{margin-right:4px;font:600 .85rem monospace}
+.sql-page button[aria-pressed]:hover,.sql-page button[aria-pressed=true]{color:var(--v);border-color:var(--v);background:var(--soft)}
+.sql-layout{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(310px,1fr);gap:20px;align-items:start}
+.sql-side{min-width:0}
+.sql-page .panel{padding:clamp(18px,2.2vw,28px)}
+.sql-main h2{font-size:1.15rem;line-height:1.7}
+.sql-page textarea,.sql-page code,.sql-page pre,.sql-caption b{font-family:Consolas,Menlo,monospace}
+.sql-schema{display:flex;flex-wrap:wrap;gap:6px 15px;color:var(--muted);font-size:.85rem}
+.sql-page textarea,.sql-page pre{display:block;width:100%;background:var(--bg);color:var(--ink);border:1px solid var(--line);padding:14px 16px;margin:14px 0;line-height:1.55;tab-size:2;resize:vertical;border-radius:12px}
+.sql-page textarea:focus{border-color:var(--v)}
+.sql-page pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.9rem}
+.sql-output{background:var(--bg);color:var(--muted);font-size:.92rem;margin:18px 0;padding:14px;border-radius:12px;overflow-wrap:anywhere}
+.sql-output small,.sql-output b{line-height:1.65}
+.sql-main details{border-top:1px solid var(--line);padding-bottom:4px}
+.sql-main summary{font-weight:600;cursor:pointer;padding:12px 0}
+.sql-main summary::marker{color:var(--v)}
+.sql-main details[open]{padding-bottom:16px}
+.sql-main details p{font-size:.95rem}
+.sql-grid{overflow:auto;max-height:320px;margin:12px 0}
+.sql-grid table{margin:0;color:var(--ink)}
+.sql-grid td,.sql-grid th{padding:5px 10px}
+.sql-side small{display:block;font-size:.84rem}
+.sql-tables{margin:14px 0}
+.sql-tables button{font-size:.86rem;padding:6px 12px;flex-grow:1}
+.sql-caption{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.sql-caption b{color:var(--v)}
+@media(max-width:820px){
+  .sql-layout{display:block}
+  .sql-tabs button{font-size:.85rem;padding:7px 10px}
+  .sql-main textarea{font-size:16px}
+}
+@media(max-width:520px){
+  .sql-shortcut{display:none}
+  .sql-schema{display:grid;gap:3px;overflow-wrap:anywhere}
+  .sql-main .btn{flex:auto}
+  .sql-tabs button{flex:auto}
+  .sql-grid td,.sql-grid th{padding:5px}
+}

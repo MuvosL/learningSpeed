@@ -1,5 +1,5 @@
 // 操作系统基础 · 保留已有 id，新增题使用全库下一个编号。
-bank.push(
+osCourse.bank.push(
   {"id":0,"method":"bits","src":"易错点","title":"一个二进制位就是一个字节。","opts":["正确","错误"],"answer":"错误","why":"1 位只能放一个 0 或 1。凑齐 8 位才有 1 字节，例如 01000001。"},
   {"id":1,"method":"bits","src":"易错点","title":"内存容量写成 4 KB，这里的大写 B 表示什么？","opts":["bit（位）","Byte（字节）","Block（物理块）","Binary（二进制）"],"answer":"Byte（字节）","why":"存储容量里的大写 B 是 Byte。这里的 4 KB 共有 4096 字节，也就是 32768 位。"},
   {"id":2,"method":"bits","src":"巩固","title":"16 个字节一共有多少位？","answer":"128","why":"每字节 8 位，16 × 8 = 128 位。"},

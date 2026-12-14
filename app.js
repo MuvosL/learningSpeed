@@ -1,70 +1,70 @@
 (() => {
-const paths={
- home:'M3 10 12 3l9 7v10H15v-7H9v7H3Z',
- edit:'M13 4H4v17h16v-9M8 12l10-10 4 4-10 10-5 1Z M16 4l4 4',
- book:'M12 6Q8 3 2 5v15q6-2 10 1 4-3 10-1V5q-6-2-10 1v15',
- wrong:'M6 3h14v18H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2M8 3v18m4-12 5 5m0-5-5 5',
- chart:'M4 20v-7h3v7Zm7 0V4h3v16Zm7 0V9h3v11Z',
- box:'M12 2 3 7v10l9 5 9-5V7ZM3 7l9 5 9-5m-9 5v10M7.5 4.5l9 5',
- window:'M3 4h18v16H3zM3 9h18M7 6.5h.2m.3 6.5 2 2-2 2m5 0h4',
- cpu:'M5 5h14v14H5ZM9 9h6v6H9ZM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3',
- lock:'M6 10h12q2 0 2 2v7q0 2-2 2H6q-2 0-2-2v-7q0-2 2-2ZM7 10V7a5 5 0 1 1 10 0v3m-5 5v2',
- ram:'M2 5h20v12H2ZM6 9v4m4-4v4m4-4v4m4-4v4M5 17v3m5-3v3m4-3v3m5-3v3',
- layers:'M12 2 2 7l10 5 10-5ZM2 12l10 5 10-5M2 17l10 5 10-5',
- swap:'M4 10A8 8 0 0 1 18 6l2 3M20 4v5h-5m5 5A8 8 0 0 1 6 18l-2-3m0 5v-5h5',
- disk:'M12 2a10 10 0 1 0 .01 0M12 9a3 3 0 1 0 .01 0M6 11a6 6 0 0 1 5-5m7 7a6 6 0 0 1-5 5',
- search:'M10.5 3a7.5 7.5 0 1 0 .01 0M16 16l5 5',
- grid:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
- list:'M4 5h1m4 0h12M4 12h1m4 0h12M4 19h1m4 0h12',
- moon:'M20.5 14A9 9 0 0 1 10 3.5 9 9 0 1 0 20.5 14Z',
- sun:'M12 7a5 5 0 1 0 .01 0M12 2v1m0 18v1M2 12h1m18 0h1M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1',
- next:'M9 5l7 7-7 7',back:'M15 5l-7 7 7 7',check:'M4 12l5 5L20 6',
- dice:'M4 3h16q1 0 1 2v14q0 2-2 2H5q-2 0-2-2V5q0-2 1-2ZM8 8h.5M16 8h.5M12 12h.5M8 16h.5M16 16h.5'}
-const icon=(k,n=19)=>`<svg width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[k]}"/></svg>`
-const logo=`<svg viewBox="0 0 40 40" aria-hidden="true"><path fill="#5942c8" d="M2 24 20 15l18 9v5l-18 9L2 29Z"/><path fill="#9482ff" stroke="white" stroke-width="1.5" d="M1 20 20 10l19 10-19 10Z"/><path fill="#7055ec" stroke="white" stroke-width="1.5" d="M1 12 20 2l19 10-19 10Z"/><path fill="white" d="M13 12l7-3.5 7 3.5-7 3.5Z"/></svg>`
-const art=`<svg class="art" viewBox="0 0 530 270" fill="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
-<defs><linearGradient id="case" x2=".25" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#e0dbff"/></linearGradient><linearGradient id="glass" x2=".4" y2="1"><stop stop-color="#393379"/><stop offset="1" stop-color="#7264cf"/></linearGradient>
-<path id="star" d="M0 -13Q2 -2 12 0Q2 2 0 13Q-2 2 -12 0Q-2 -2 0 -13Z" fill="#ffda64" stroke="#6954b3" stroke-width="2"/>
-<g id="book" stroke="#594d9a" stroke-width="3"><rect width="93" height="19" rx="6" fill="currentColor"/><path d="M8 4h84v11H8q-7-5 0-11" fill="#fffffa" stroke-width="1.8"/><path d="M19 9h65" stroke-width="1" opacity=".35"/><path d="M60 4v13l5-3 5 3V4" fill="#ff9d9d" stroke-width="1.3"/></g></defs>
-<ellipse cx="286" cy="227" rx="204" ry="17" fill="#b7a8ef" opacity=".42"/>
-<use href="#star" x="132" y="44"/><use href="#star" x="451" y="89"/><use href="#star" transform="translate(65 149) scale(.7)"/><use href="#star" transform="translate(375 111) scale(.6)"/>
-<path d="M76 52v14m-7-7h14m395 80v12m-6-6h12M368 26v11m-5-5h10" stroke="#a897ee" stroke-width="4" stroke-linecap="round"/>
-<g stroke="#584c9c" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round">
-<g transform="translate(87 82) rotate(-10 35 26)"><rect x="4" y="4" width="68" height="51" rx="9" fill="#ac98ec"/><rect width="68" height="51" rx="9" fill="#fff"/><path d="M1 15h66M10 8h1m7 0h1m7 0h1"/><path d="M23 26l-7 6 7 6m22-12 7 6-7 6m-8-15-6 18" stroke="#8364eb" stroke-width="4"/></g>
-<g transform="translate(398 43) rotate(10 18 18)"><rect width="42" height="36" rx="10" fill="#fff"/><path d="M20 29 8 17C3 8 17 5 20 13 25 4 38 9 33 17Z" fill="#ff94ab" stroke-width="2.4"/></g>
-<path d="M370 221c48 2 38 29 70 15s-21-33-46-27" stroke="#7063bb"/>
-<g transform="translate(380 139)"><path d="M34 46Q5 39 3 10Q25 9 36 38Q20-2 41-17Q58 3 45 35Q58 6 80 10Q76 43 42 48" fill="#75d6aa"/><path d="M41 43 40 2m0 42 24-19m-30 18L17 24" stroke="#479473" stroke-width="2.3"/><path d="M14 47h54l-6 30q-1 6-8 6H28q-7 0-8-6Z" fill="#ffbf8d"/><path d="M56 48h12l-6 30q-1 5-9 5h-7q6-6 10-35" fill="#f39a83" stroke="none"/><rect x="10" y="41" width="62" height="12" rx="5" fill="#ffdaa2"/><path d="M28 61l2 11" stroke="#fff4cd"/></g>
-<path d="M211 152h101l9 32H206Z" fill="#a297e6"/>
-<g transform="rotate(-3 260 115)"><rect x="188" y="28" width="168" height="142" rx="20" fill="#aa99ef"/><path d="M324 30h10q19 0 20 19v13l-20-1Z" stroke="none" fill="#c9beff"/>
-<rect x="168" y="27" width="166" height="144" rx="20" fill="url(#case)"/><rect x="182" y="41" width="138" height="103" rx="18" fill="#aea0f1"/>
-<rect x="187" y="47" width="128" height="93" rx="15" fill="url(#glass)"/><path d="M197 75V65q0-8 9-8h25" stroke="#a696fb" stroke-width="5"/>
-<path d="M226 82v12m51-12v12m-39 9q13 19 27 0" stroke="#f7fffd" stroke-width="7"/><path d="M210 103h11m62 0h11" stroke="#ff99c6" stroke-width="6"/>
-<path d="M190 156h24m86 0h10" stroke-width="5"/><path d="M344 103v26M344 138v5" stroke-width="4"/></g>
-<path d="M180 176h174l12 6v24H176v-23Z" fill="#a698e7"/><rect x="160" y="176" width="179" height="32" rx="7" fill="url(#case)"/><path d="M258 190h64" stroke-width="6"/><circle cx="179" cy="192" r="5" fill="#72deb8" stroke-width="2"/><path d="M194 192h12m141-6v12m8-12v12"/>
-<path d="M180 212h148l23 22v6H155v-7Z" fill="#aaa0e7"/><path d="M180 211h148l23 22H155Z" fill="#faf9ff"/>
-<path d="M181 217h141m-150 7h160" stroke="#9388d8" stroke-dasharray="7 5" stroke-width="3.5"/><path d="M221 229h53" stroke="#9388d8"/>
-<path d="M365 217q14-6 23 8t-11 12q-23 0-22-8t10-12" fill="url(#case)"/><path d="m367 219 3 5"/>
-</g><use href="#book" x="68" y="204" color="#a296ff"/><use href="#book" x="60" y="185" color="#83dfcf"/><use href="#book" x="72" y="166" color="#ffd17d"/>
-</svg>`
-const $=s=>document.querySelector(s),root=$('main'),key='learningSpeed:os-study-v1',esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
-let listPage=0,db={done:[],r:{},last:0},local=true,view='home',lid=0,filterM=-1,filterL=-1,statusFilter=0,wrongFilter=0,session=null,seq=0,labMode,term=''
-try{db=JSON.parse(localStorage.getItem(key))||db}catch{local=false}
-function save(){
- try{localStorage.setItem(key,JSON.stringify(db))}catch{local=false}
+const $=s=>document.querySelector(s), root=$('main')
+let local=true, view='home', dark=false
+let course, modules, lessons, bank, methods, byMethod, db
+let listPage=0, lid=0, filterM=-1, filterL=-1, statusFilter=0, wrongFilter=0
+let session=null, seq=0, labMode, term=''
+const progressByCourse=new Map()
+function readSetting(key) {
+  try {return localStorage.getItem('learningSpeed:'+key)} catch {local=false}
 }
+function writeSetting(key,value) {
+  try {localStorage.setItem('learningSpeed:'+key,value)} catch {local=false}
+}
+function save(){
+  try{localStorage.setItem(course.key,JSON.stringify(db))}catch{local=false}
+}
+function activate(id) {
+  course=courses.get(id)
+  ;({modules,lessons,bank,methods,byMethod}=course)
+  Lab.use(course)
+  if(!progressByCourse.has(id)){
+    let data
+    try{data=JSON.parse(localStorage.getItem(course.key))}catch{local=false}
+    if(!data || !Array.isArray(data.done) || !data.r || !lessons[data.last])data={done:[],r:{},last:0}
+    progressByCourse.set(id,data)
+  }
+  db=progressByCourse.get(id)
+  writeSetting('subject',id)
+  listPage=lid=seq=statusFilter=wrongFilter=0
+  filterL=filterM=guideModule=-1
+  guideTerm=openGuide=''
+  session=null
+  guideReturn='home'
+  labMode=undefined
+}
+
 const qs=l=>bank.filter(q=>q.l===l),ls=m=>lessons.filter(l=>l.m===m),mq=m=>bank.filter(q=>lessons[q.l].m===m),done=q=>!!db.r[q.id],wrong=q=>!!db.r[q.id]?.wrong,miss=q=>!!db.r[q.id]?.count,pct=(a,b)=>Math.round(100*a/b),bar=(a,b)=>`<div class="bar"><i style="width:${pct(a,b)}%"></i></div>`
 const button=(action,label,css='btn',ico='')=>`<button type="button" class="${css}" data-do="${action}">${ico?icon(ico):''}${label}</button>`,primary=(a,l,i)=>button(a,l,'btn primary',i),back=(a,l)=>button(a,l,'back','back')
 const badge=m=>`<span class="badge ${modules[m][2]}">${icon(modules[m][3])}</span>`
 function switcher(labels,active,cmd){return '<div class="segment">'+labels.map((s,i)=>button(cmd+':'+i,s,i===active?'chosen':'')).join('')+'</div>'}
+const navigation=[
+  ['home','学习首页'],['guide','题型带练'],['practice','专项练习'],
+  ['library','题库下载'],['wrong','错题本'],['progress','学习进度']
+]
 function header(){
- $ ('#study').classList.toggle('dark',!!db.dark)
- const here=view==='quiz'?session.origin:view==='read'?'home':view
- $('header').innerHTML=`<div class="wrap">${button('home',logo+'OS 自习室','brand')}<nav>${['学习首页','解题方法','专项练习','错题本','学习进度'].map((n,i)=>{let v=['home','guide','practice','wrong','progress'][i];return button(v,n,here===v?'active':'',['home','book','edit','wrong','chart'][i])}).join('')}</nav><div class="tools">${button('search','<span>搜索知识点</span><kbd>/</kbd>','search','search')}<button type="button" class="iconbtn" aria-label="切换明暗模式" title="切换明暗模式" data-do="dark">${icon(db.dark?'sun':'moon',22)}</button></div></div>`
- $('.foot').innerHTML=(local?'进度保存在当前浏览器':'当前环境仅临时保存进度，请在「学习进度」复制进度码')+'　·　课堂题、复习讲义与答疑改编'
+  $('#study').classList.toggle('dark',dark)
+  const here=view==='quiz'?session.origin:view
+  const section=['read','labs','sql'].includes(here)?'home':here
+  const links=navigation.map(([id,name])=>
+    `<button type="button" data-do="${id}" ${section===id?'class="active" aria-current="page"':''}>${name}</button>`
+  ).join('')
+  $('header').innerHTML=`<div class="wrap">
+    ${button('home','<img src="images/mark.svg" width="37" height="37" alt="">速学自习室','brand')}
+    <nav aria-label="主导航">${links}</nav>
+    <div class="tools">
+      <button type="button" aria-label="全站搜索" class="search" data-do="search">${icon('search',18)}<span>全站搜索</span><kbd>/</kbd></button>
+      <button type="button" class="iconbtn" aria-label="切换明暗模式" title="切换明暗模式" data-do="dark">${icon(dark?'sun':'moon',21)}</button>
+    </div></div>`
+  document.title=(navigation.find(([id])=>id===view)?.[1]||{read:lessons[lid]?.title,quiz:'答题',search:'全站搜索',labs:'互动实验室',sql:'SQL 实验室'}[view])+
+    (['library','search'].includes(view)?'':' · '+course.name)+' · 速学自习室'
+  $('.foot').textContent=local?'学习进度保存在当前浏览器，可在「学习进度」中复制进度码。':'当前环境仅能临时保存进度，请在「学习进度」复制进度码。'
 }
-const byMethod = new Map(methods.map(m => [m.id, m]))
-bank.sort((a,b)=>a.id-b.id)
-for (const q of bank) q.l = byMethod.get(q.method).lesson
+function subjectBar(){
+  if(['home','library','search','quiz','read','sql'].includes(view))return ''
+  return `<div class="context">${Dashboard.tabs(course)}${view==='labs'?'':button('labs','互动实验室','textbtn','play')}</div>`
+}
+
 const practiceSet = m => bank.filter(q => q.method === m.id)
 const methodsOf = id => methods.filter(m => m.lesson === id)
 let guideModule = -1, guideTerm = '', openGuide = '', guideReturn = 'home'
@@ -111,10 +111,10 @@ function methodResults() {
   return groups.join('') || '<p class="panel">没有匹配的题型。试试更短的关键词，或选择全部模块。</p>'
 }
 function guide() {
-  return `<h1>解题方法</h1><p class="muted">共 ${methods.length} 种题型。展开查看步骤与例题，或直接练同一类题。</p>
+  return `<h1>题型带练</h1><p class="muted">共 ${methods.length} 种题型。展开查看步骤与例题，或直接练同一类题。</p>
     <div class="row filters">
     ${select('guideModule',[[-1,'全部模块'],...modules.map((m,i)=>[i,m[0]])],guideModule)}
-    <input class="field" id="guideTerm" aria-label="搜索解题方法" placeholder="搜题型、公式或题号，如 OPT、分区 20" value="${esc(guideTerm)}">
+    <input class="field" id="guideTerm" aria-label="搜索题型带练" placeholder="搜题型、公式或题号，如 ${course.searchHint}" value="${esc(guideTerm)}">
     ${button('clearGuide','重置','textbtn')}</div><div id="guideResults">${methodResults()}</div>`
 }
 function showGuide(id='') {
@@ -131,22 +131,13 @@ function quizHelp(q,ans) {
 }
 
 function home(){
- let h=Number(new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Shanghai',hour:'2-digit',hourCycle:'h23'}).format(new Date())),g=h<6?'夜深了':h<12?'上午好':h<14?'中午好':h<18?'下午好':'晚上好'
- let d=db.done.length,n=lessons.length
- return `<section class="hero">${art}<div class="herotext"><h1>${g}，欢迎回来！</h1><div class="meter"><div class="line"><span>已学习 <strong>${d}</strong> / ${n} 个知识点</span><strong>${pct(d,n)}%</strong></div>${bar(d,n)}</div><div class="bannerActions">${primary('continue',d===n?'回顾知识点':db.started?'继续学习':'开始学习','book')}${button('random','随机练习','btn','dice')}</div></div></section>
- <div class="paths"><button type="button" class="homeguide" data-do="labs">${icon('cpu',22)}<b>互动实验室</b><small>${Lab.catalog.size} 个知识点 · 动画与自测</small>${icon('next')}</button>
- <button type="button" class="homeguide" data-do="guide">${icon('book',22)}<b>解题方法</b><small>${methods.length} 种题型 · 分步例题与同类练习</small>${icon('next')}</button></div>
- <div class="line sectionhead"><div class="row"><h2>知识模块</h2><span class="muted">共 ${modules.length} 个</span></div>${switcher(['<span title="网格视图" aria-label="网格视图">'+icon('grid')+'</span>','<span title="列表视图" aria-label="列表视图">'+icon('list')+'</span>'],db.list||0,'layout')}</div>
- <div class="grid ${db.list?'list':''}">${modules.map(([name,desc,c],i)=>{
- let a=ls(i),b=mq(i),read=a.filter(x=>db.done.includes(x.id)).length,count=b.filter(done).length
- return button('lesson:'+(a.find(x=>!db.done.includes(x.id))||a[0]).id,`${badge(i)}<span class="descbox"><h3>${name}</h3><span class="desc">${desc}</span></span><span class="line meta"><span>${a.length} 个知识点 · ${b.length} 道题</span><span>${pct(read+count,a.length+b.length)}%</span></span>${bar(read+count,a.length+b.length)}<span class="chev">${icon('next',18)}</span>`,'card '+c)
- }).join('')}</div>`
+  return Dashboard.home(course,db,done,wrong,qs,ls,mq,button,badge,bar,pct)
 }
 function labIndex(){
   return back('home','学习首页')+`<section class="panel labintro">
-    <div><h1>互动实验室</h1><p>选一个知识点，先猜下一步，再播放验证。看懂后练 2～3 道题，优先复习错题。</p>
-    ${primary('watch:'+db.last,db.started?'上次学到的知识点':'从位与字节开始','book')}</div>
-    <img src="images/lab.png" width="1536" height="1024" style="height:auto" alt="处理器、内存条与机械硬盘"></section>
+    <div><h1>互动实验室</h1><p>选一个知识点，先猜下一步，再播放验证。看懂后做几道自测题，优先复习错题。</p>
+    ${primary('watch:'+db.last,db.started?'上次学到的知识点':'从第一个知识点开始','book')}</div>
+    <img src="${course.labImage}" width="1536" height="1024" style="height:auto" alt="${course.labAlt}"></section>
     <div class="labindex">${modules.map(([name],i)=>`<section class="panel"><h2 class="row">${badge(i)}${name}</h2>
       ${ls(i).map(l=>{
         const questions=qs(l.id),count=questions.filter(q=>done(q)&&!wrong(q)).length
@@ -167,19 +158,23 @@ function quickQuestions(id){
 function lessonView(){
   const l=lessons[lid],m=l.m
   const target=session?.ref?'resume':guideReturn==='guide'?'backGuide':guideReturn
-  const label={resume:'返回答题',backGuide:'返回解题方法',search:'返回搜索',labs:'返回互动实验室',home:'学习首页'}[target]
+  const label={resume:'返回答题',backGuide:'返回题型带练',search:'返回搜索',labs:'返回互动实验室',home:'学习首页'}[target]
   const quick=session?.ref?button('resume','返回答题'):primary('quick','快速自测 · '+Math.min(3,qs(lid).length)+' 题','edit')
   const demo=Lab.catalog.has(lid)?`<section class="lab" aria-label="互动演示">${Lab.start(lid,seq,labMode)}</section>
-    <div class="lablearn">${button('explain','看解题步骤','textbtn','book')}${quick}</div>`:''
+    <div class="lablearn">${button('explain','看解题步骤','textbtn','book')}${!session?.ref&&course.sqlLessons?.[lid]!=null?button('sql:'+course.sqlLessons[lid],'动手写 SQL','textbtn','window'):''}${quick}</div>`:''
   return back(target,label)+`<div class="layout">
     <aside class="panel side"><h3 class="row">${badge(m)}${modules[m][0]}</h3>
+      <button type="button" class="mobile-catalog" aria-expanded="false" aria-controls="topic-list" data-do="catalog">${icon('list')}${modules[m][0]} · 目录与资料${icon('down',16)}</button>
+      <div id="topic-list">
       ${ls(m).map(x=>button('lesson:'+x.id,x.title+icon(db.done.includes(x.id)?'check':'next',16),'lessonItem '+(x.id===lid?'chosen':''))).join('')}
+      ${Library.reading(course,m)}
+      </div>
     </aside>
     <article class="panel"><div class="line responsive"><h1>${l.title}</h1>
       <span class="tag">${db.done.includes(lid)?'已学完':qs(lid).length+' 道配套题'}</span></div>
-      <p class="tip">${l.tip}</p>${demo}
-      <ol>${l.steps.map(x=>'<li>'+x+'</li>').join('')}</ol>
-      <div class="example"><b>举个例子</b>${l.example}</div>
+      <p class="tip">${esc(l.tip)}</p>${demo}
+      <ol>${l.steps.map(x=>'<li>'+esc(x)+'</li>').join('')}</ol>
+      <div class="example"><b>举个例子</b>${esc(l.example)}</div>
       <h2 id="explain">这类题怎么做</h2>${methodsOf(lid).map((m,i)=>methodCard(m,'lesson',i===0)).join('')}
       <div class="actions">${session?.ref?primary('resume','返回答题'):button('mark',db.done.includes(lid)?'取消学完':'标记学完','btn','check')+primary('related','学完，做配套题','edit')}</div>
     </article></div>`
@@ -232,10 +227,10 @@ function quiz(){
  let s=session,{a,pos,answers,lessonId,origin}=s,q=a[pos],ans=answers[pos]
  if(!q){
  let bad=a.filter((x,i)=>!answers[i].ok),n=origin==='read'?lessons[lessonId+1]:null
- return `<section class="panel center quiz"><span class="tag">本轮完成</span><h1 style="margin:18px 0">答对 ${a.length-bad.length} / ${a.length} 题</h1><p>${bad.length?'答错的 '+bad.length+' 道题已记录，可立即重练。':'本轮全部答对！'}</p><div class="row">${button('exit',origin==='guide'?'返回解题方法':'结束练习')}${button('wrong','查看错题本') }${button('again','再来一遍')}${bad.length?primary('retry','重练本轮错题'):lessonId>=0&&n?primary('lesson:'+n.id,'下一知识点'):primary('progress','查看进度')}</div></section>`
+ return `<section class="panel center quiz"><span class="tag">本轮完成</span><h1 style="margin:18px 0">答对 ${a.length-bad.length} / ${a.length} 题</h1><p>${bad.length?'答错的 '+bad.length+' 道题已记录，可立即重练。':'本轮全部答对！'}</p><div class="row">${button('exit',origin==='guide'?'返回题型带练':'结束练习')}${button('wrong','查看错题本') }${button('again','再来一遍')}${bad.length?primary('retry','重练本轮错题'):lessonId>=0&&n?primary('lesson:'+n.id,'下一知识点'):primary('progress','查看进度')}</div></section>`
  }
  let l=lessons[q.l]
- return `<div class="quiz">${back('exit',origin==='guide'?'返回解题方法':origin==='read'?'返回知识点':origin==='wrong'?'返回错题本':origin==='home'?'返回首页':origin==='search'?'返回搜索':'返回题库')}
+ return `<div class="quiz">${back('exit',origin==='guide'?'返回题型带练':origin==='read'?'返回知识点':origin==='wrong'?'返回错题本':origin==='home'?'返回首页':origin==='search'?'返回搜索':'返回题库')}
  <article class="panel"><div class="line responsive" style="margin-bottom:14px"><div class="row"><span class="tag">${q.src}</span><small>${l.title}</small></div><b>${pos+1} / ${a.length}</b></div>${bar(pos+Number(!!ans),a.length)}<h2>${esc(q.title)}</h2>
  ${q.opts?q.opts.map((v,i)=>`<button type="button" data-do="answer:${i}" ${ans?'disabled':''} class="opt ${ans?v===q.answer?'good':ans.raw===v?'bad':'':''}"><span>${'ABCD'[i]}</span>${esc(v)}${ans&&v===q.answer?icon('check'):''}</button>`).join(''):`<form class="row" id="fill"><input aria-label="填写答案" autocomplete="off" maxlength="80" required class="field" id="blank" placeholder="填写答案，无需单位" value="${ans?esc(ans.raw):''}" ${ans?'disabled':''}>${ans?'':'<button class="btn primary">提交答案</button>'}</form>`}
  ${ans?`<div role="status" class="feedback ${ans.ok?'good':'bad'}"><b>${ans.ok?'回答正确':'回答有误，已加入错题本'}</b><p>正确答案　<strong>${esc(q.answer)}</strong></p><p>${esc(q.why)}</p></div>`:''}
@@ -243,20 +238,21 @@ function quiz(){
  <div class="line responsive" style="margin-top:24px">${button('ref','看演示与知识点','textbtn','book')}<div class="row">${pos?button('previous','上一题'):''}${ans?primary('next',pos+1===a.length?'查看结果':'下一题'):''}</div></div></article></div>`
 }
 function code(){
- return 'OS1.'+[db.done.join('-'),db.last,...Object.entries(db.r).map(([i,r])=>[i,r.tries,r.count,+r.wrong].join(','))].join('|')
+ return course.prefix+'.'+[db.done.join('-'),db.last,...Object.entries(db.r).map(([i,r])=>[i,r.tries,r.count,+r.wrong].join(','))].join('|')
 }
 function restore(v,quiet=false){
  try{
- if(!/^OS1[.][0-9,|-]+$/.test(v))throw 0
- let [a,b,...rows]=v.slice(4).split('|'),d=a?a.split('-').map(Number):[],r={}
- if(!Number.isInteger(+b)||!lessons[+b]||d.some(i=>!lessons[i])||new Set(d).size!==d.length)throw 0
+ const prefix=course.prefix+'.'
+ if(!v.startsWith(prefix)||!/^[0-9,|-]+$/.test(v.slice(prefix.length)))throw 0
+ let [a,b,...rows]=v.slice(prefix.length).split('|'),d=a?a.split('-').map(Number):[],r={}
+ if(!/^[0-9]+$/.test(b)||!Number.isInteger(+b)||!lessons[+b]||d.some(i=>!lessons[i])||new Set(d).size!==d.length)throw 0
  for(let row of rows){
  let [i,t,n,w]=row.split(',').map(Number)
- if(!Number.isInteger(i)||!bank[i]||!Number.isSafeInteger(t)||t<1||!Number.isInteger(n)||n<0||n>t||![0,1].includes(w)||w>n||(!w&&n===t))throw 0
+ if(!/^[0-9]+,[0-9]+,[0-9]+,[01]$/.test(row)||r[i]||!Number.isInteger(i)||!bank[i]||!Number.isSafeInteger(t)||t<1||!Number.isInteger(n)||n<0||n>t||![0,1].includes(w)||w>n||(!w&&n===t))throw 0
  r[i]={tries:t,count:n,wrong:!!w}
  }
  Object.assign(db,{done:d,last:+b,r,started:true});if(!quiet){save();render(false);$('#msg').textContent='进度已恢复'}
- }catch{if(!quiet)$('#msg').textContent='进度码无效，请检查是否复制完整。'}
+ }catch{if(!quiet)$('#msg').textContent='进度码无效，请检查学科和内容是否完整。'}
 }
 function progress(){
  let a=bank.filter(done).length,w=bank.filter(wrong).length
@@ -264,19 +260,75 @@ function progress(){
  <section class="panel"><h2>模块进度</h2><p class="muted">每学完一个知识点或首次作答一道题，模块进度都会增加。答对率按每道已做题的最近一次结果计算。</p>
  ${modules.map(([name,desc,c],i)=>{let a=ls(i),b=mq(i),d=a.filter(l=>db.done.includes(l.id)).length,t=b.filter(done).length,w=b.filter(wrong).length
  return `<div class="entry ${c}"><div class="line responsive"><b>${name}</b><div class="row"><small>已学 ${d}/${a.length}　已做 ${t}/${b.length}　待订正 ${w}</small>${button('practiceM:'+i,'练习','textbtn')}</div></div>${bar(d+t,a.length+b.length)}</div>`}).join('')}</section>
- <section class="panel"><h2>保存与迁移</h2><p>在另一台设备上复习，或当前浏览器无法保存记录时，复制下方进度码。下次粘贴进度码即可恢复。</p><textarea class="searchbox" id="transfer" aria-label="进度码" rows="3">${code()}</textarea><div class="row">${button('copy','复制进度码')}${button('restore','用进度码覆盖当前记录')}<span id="msg" role="status"></span></div></section>`
+ <section class="panel"><h2>保存与迁移</h2><p>本进度码只包含${course.name}。在另一台设备上复习，或当前浏览器无法保存记录时，复制下方进度码。下次粘贴进度码即可恢复。</p><textarea class="searchbox" id="transfer" aria-label="进度码" rows="3">${code()}</textarea><div class="row">${button('copy','复制进度码')}${button('restore','用进度码覆盖当前记录')}<span id="msg" role="status"></span></div></section>`
 }
 function matches(){
- let t=term.trim().toLowerCase(),results=lessons.filter(l=>[modules[l.m][0],l.title,l.tip,l.steps.join(''),l.example].join(' ').toLowerCase().includes(t)),questions=t?bank.filter(q=>(q.src+q.title).toLowerCase().includes(t)):[]
- const hits=t?methods.filter(m=>methodMatch(m,t)):[]
- return `<section class="panel">${hits.length?'<h3>解题方法 · '+hits.length+'</h3>'+hits.map(m=>button('showMethod:'+m.id,esc(m.title),'entry')).join(''):''}<h3>知识点 · ${results.length}</h3>${results.map(l=>button('lesson:'+l.id,modules[l.m][0]+'　'+l.title,'entry')).join('')}${t?'<h3 style="margin-top:20px">题目 · '+questions.length+'</h3>'+questions.map(q=>entry(q)).join(''):''}${!hits.length&&!results.length&&!questions.length?'<p>没有找到相关内容，试试“缺页”“调度”或题号。</p>':''}</section>`
+  const parts=Library.terms(term)
+  if(!parts.length)return `<section class="panel"><h3>按学科查找</h3>${[...courses.values()].map(c=>button('subject:'+c.id,icon(c.icon)+'　'+c.name+' · '+c.lessons.length+' 个知识点','entry')).join('')}${button('library',icon('download')+'　浏览全部可下载资料','entry')}</section>`
+  const files=Library.match(parts)
+  let html=files.length?`<h2 class="search-title">题库下载 · ${files.length}</h2>${Library.cards(files,parts)}`:''
+  for(const c of courses.values()){
+    const ok=(...values)=>Library.includes([c.name,c.title,...values],parts)
+    const hits=(kind,items,label)=>items.map(item=>button('hit:'+c.id+':'+kind+':'+item.id,
+        `<span class="tag">${label}</span> ${esc(item.title)}${icon('next',16)}`,'entry result')).join('')
+    const list=hits('lesson',c.lessons.filter(l=>ok(c.modules[l.m][0],l.title,l.tip,...l.steps,l.example)),'知识点')
+      +hits('showMethod',c.methods.filter(m=>ok(m.title,m.cue,...m.steps,m.example,m.solution,m.check)),'题型')
+      +hits('single',c.bank.filter(q=>ok(q.src,q.title)),'练习')
+    if(list)html+=`<section class="panel"><h2>${c.name}</h2>${list}</section>`
+  }
+  return html||'<p class="panel">没有找到相关内容。试试“候选码”“缺页”或资料的文件名。</p>'
 }
-function searchView(){return back('home','学习首页')+'<div class="panel"><h2>搜索知识点、解题方法和题目</h2><input class="field searchbox" id="term" aria-label="搜索" placeholder="输入关键词，如 OPT、字节、调度 19" value="'+esc(term)+'"></div><div id="results">'+matches()+'</div>'}
-function go(v){view=v;render(true)}
+function searchView(){
+  return back('home','学习首页')+`<h1>全站搜索</h1>
+    <div class="file-query">${icon('search',22)}<input id="term" autocomplete="off" type="search" aria-label="全站搜索" placeholder="搜索知识点、题型、练习和可下载资料" value="${esc(term)}"></div>
+    <div id="results">${matches()}</div>`
+}
+
+// Stable views have shareable hash URLs. Quiz answers stay in the current tab.
+function route(){
+  if(view==='library'||view==='search')return '#/'+view
+  return '#/'+course.id+'/'+view+(view==='read'?'/'+lid:'')
+}
+function go(v){
+  view=v
+  if(window.history && route()!==window.location.hash)window.history.pushState(null,'',route())
+  render(true)
+}
+function loadRoute(){
+  const [id,page,number]=(window.location?.hash||'').replace(/^#\/?/,'').split('/')
+  const last=readSetting('subject')
+  const active=courses.has(id)?id:courses.has(last)?last:courses.keys().next().value
+  if(course?.id!==active)activate(active)
+  if(id==='library'||id==='search')view=id
+  else if(page==='read' && /^\d+$/.test(number) && lessons[number]){
+    session=null
+    guideReturn='home'
+    lid=Number(number)
+    labMode=undefined
+    seq=0
+    view='read'
+  }else if(page==='quiz'&&session){session.ref=false;view='quiz'}
+  else if(page==='sql'&&course.sqlLessons)view='sql'
+  else if(['home','practice','guide','labs','progress','wrong'].includes(page))view=page
+  else view='home'
+  if(view!=='quiz')session=null
+  render(true)
+}
+function boot(){
+  const theme=readSetting('theme')
+  try{dark=theme?theme==='dark':!!JSON.parse(readSetting('os-study-v1'))?.dark}catch{}
+  loadRoute()
+  if(window.history){
+    if(!window.location.hash)window.history.replaceState(null,'',route())
+    window.addEventListener('hashchange',loadRoute)
+  }
+}
 function render(top){
  Lab.stop()
+ if(view!=='sql')SqlPractice.stop()
  header()
- root.innerHTML=({home,labs:labIndex,guide,read:lessonView,practice:collection,wrong:collection,quiz,progress,search:searchView})[view]()
+ root.innerHTML=subjectBar()+({home,library:Library.page,sql:SqlPractice.page,labs:labIndex,guide,read:lessonView,practice:collection,wrong:collection,quiz,progress,search:searchView})[view]()
+ if(view==='sql')SqlPractice.mount()
  if(top)window.scrollTo(0,0)
  if(view==='search')$('#term').focus()
  if(view==='guide' && openGuide && top) $('#guideResults details[open]')?.scrollIntoView({block:'start'})
@@ -289,8 +341,28 @@ function marked(){if(!db.done.includes(lid))db.done.push(lid);save()}
 function shuffle(a){let b=[...a];for(let i=b.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b}
 function act(cmd){
  let [k,v]=cmd.split(':'),i=Number(v),s=session
+ if(k==='subject'){
+   const target=['progress','practice','wrong','guide','labs'].includes(view)?view:'home'
+   if(course.id!==v)activate(v)
+   return act(target)
+ }
+ if(k==='library'){Library.reset(v?course.name:'');session=null;go('library');return}
+ if(k==='clearFiles'){Library.reset();render(false);return}
+ if(k==='fileTag'){Library.tag(i);return}
+ if(k==='sql'){
+   session=null
+   SqlPractice.select(i||0)
+   go('sql')
+   return
+ }
+ if(k==='hit'){
+   const [,id,kind,value]=cmd.split(':')
+   if(id!==course.id)activate(id)
+   return act(kind+':'+value)
+ }
  if(['home','labs','practice','progress','wrong','search','practiceM'].includes(k)){
- listPage=0;filterL=-1;filterM=k==='practiceM'?i:-1;statusFilter=0;wrongFilter=0;session=null;term='';go(k==='practiceM'?'practice':k);return
+ if(k==='search'&&view!=='read')term=''
+ listPage=0;filterL=-1;filterM=k==='practiceM'?i:-1;statusFilter=0;wrongFilter=0;session=null;go(k==='practiceM'?'practice':k);return
  }
  if (k==='guide'||k==='showMethod') {
    session=null
@@ -299,6 +371,11 @@ function act(cmd){
  }
  if (view!=='read' && view!=='quiz') guideReturn=view==='search'?'search':'home'
  switch(k){
+ case 'catalog':{
+   const control=$('.mobile-catalog')
+   control.setAttribute('aria-expanded',String(control.getAttribute('aria-expanded')!=='true'))
+   break
+ }
  case 'watch':guideReturn='labs';openLesson(i);$('.lab')?.scrollIntoView({block:'start'});break
  case 'quick':begin(quickQuestions(lid),'read',lid);break
  case 'explain':$('#explain').scrollIntoView({block:'start'});break
@@ -309,10 +386,10 @@ function act(cmd){
    if(view==='guide')openGuide=v
    begin(practiceSet(byMethod.get(v)),view,view==='read'?lid:-1)
    break
- case 'dark':db.dark=!db.dark;save();header();break
+ case 'dark':dark=!dark;writeSetting('theme',dark?'dark':'light');header();break
  case 'layout':db.list=i;save();render(false);break
  case 'continue':{let l=lessons[db.last];if(db.done.includes(l.id)&&qs(l.id).some(q=>!done(q)))begin(qs(l.id).filter(q=>!done(q)),'read',l.id);else openLesson(!db.done.includes(l.id)?l.id:lessons.find(x=>!db.done.includes(x.id))?.id??0);break}
- case 'lesson':openLesson(i);break
+ case 'lesson':if(view==='quiz')session=null;openLesson(i);break
  case 'mark':if(db.done.includes(lid)){db.done=db.done.filter(x=>x!==lid);save()}else marked();render(false);break
  case 'related':marked();begin(qs(lid),'read',lid);break
  case 'random':begin(shuffle(bank).slice(0,10));break
@@ -342,9 +419,11 @@ function act(cmd){
 document.addEventListener('click',e=>{let b=e.target.closest('[data-do]');if(b&&!b.disabled)act(b.dataset.do)})
 document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='fill')respond($('#blank').value)})
 document.addEventListener('input',e=>{
+ if(e.target.id==='resourceTerm'){Library.input(e.target.value);return}
  if(e.target.id==='guideTerm'){guideTerm=e.target.value;openGuide='';$('#guideResults').innerHTML=methodResults();return}
  if(e.target.id==='term'){term=e.target.value;$('#results').innerHTML=matches()}})
 document.addEventListener('change',e=>{
+ if(e.target.dataset.library){Library.filter(e.target.dataset.library,e.target.value);return}
  let t=e.target.dataset.select,v=Number(e.target.value)
  if(!t)return
  listPage=0
@@ -355,7 +434,5 @@ document.addEventListener('change',e=>{
  render(false)
 })
 document.addEventListener('keydown',e=>{if(e.key==='/'&&!['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName)){e.preventDefault();act('search')}if(e.key==='Escape'&&view==='search')act('home')})
-render(false)
-
-
+boot()
 })();

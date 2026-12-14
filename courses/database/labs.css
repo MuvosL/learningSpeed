@@ -1,0 +1,106 @@
+/* Database examples share the player controls and adapt to the lesson column. */
+.db-row, .db-tags {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex-wrap:wrap;
+  gap:7px;
+}
+.db-row {
+  justify-content:flex-start;
+  padding:7px 0;
+  border-bottom:1px solid var(--line);
+}
+.db-row:last-child {border-bottom:0}
+.db-row > strong {min-width:4.5em;font-size:.92rem}
+.db-tags {padding:6px 0}
+.db-chip {
+  padding:4px 10px;
+  border:1px solid var(--line);
+  background:var(--bg);
+  border-radius:7px;
+  white-space:nowrap;
+  font-weight:600;
+  font-size:.93rem;
+}
+.db-chip u {text-underline-offset:3px;text-decoration-thickness:2px}
+.db-pair {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  align-items:start;
+  gap:14px;
+}
+.db-grid {overflow-x:auto}
+.db-grid table {margin:5px 0;font-size:.9rem}
+.db-grid table th {position:static}
+.db-grid caption {color:var(--muted);text-align:left;font-size:.84rem;padding-bottom:5px}
+.db-grid table td,.db-grid table th {padding:4px 7px;min-width:26px}
+.db-grid table th {background:var(--bg)}
+.db-grid table td {transition:color .2s}
+.db-caption {
+  text-align:center;
+  padding:6px;
+  font-size:.93rem;
+  font-weight:600;
+  color:var(--v);
+}
+.db-sql {
+  display:block;
+  font:500 .9rem/1.6 Consolas,Monaco,monospace;
+  border-radius:9px;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+  background:var(--bg);
+  padding:5px 0;
+  margin:8px 0 3px;
+}
+.db-sql span {display:block;padding:1px 10px;border-left:3px solid transparent}
+.db-sql span.db-hot {border-left-color:currentColor}
+.db-sql + .db-grid,.db-sql + .db-pair {margin-top:6px}
+.db-try {border-top:1px solid var(--line)}
+.db-try summary {cursor:pointer;color:var(--v);font-weight:600}
+.db-try label {
+  background:var(--bg);
+  border:1px solid var(--line);
+  padding:6px 10px;
+  border-radius:8px;
+  font-weight:600;
+  cursor:pointer;
+}
+.db-try input {accent-color:var(--v);margin:0;cursor:pointer}
+.db-try label:has(:checked) {color:var(--v);border-color:currentColor;background:var(--soft)}
+.db-try output {display:block;margin-top:5px;font-size:.9rem}
+.db-hot,.db-yes,.db-no,.db-cut {
+  background:var(--soft);
+  color:var(--v);
+  font-weight:700;
+  animation:db-light .42s ease-out;
+}
+.db-chip:is(.db-hot,.db-yes,.db-no,.db-cut) {border-color:currentColor;animation:db-arrive .38s ease-out}
+.db-yes {color:var(--good);background:color-mix(in srgb,var(--good) 10%,var(--paper))}
+.db-no,.db-cut {color:var(--bad);background:color-mix(in srgb,var(--bad) 9%,var(--paper))}
+.db-cut {text-decoration:line-through}
+.db-dim {color:var(--muted);opacity:.65}
+.db-er {display:block;width:min(100%,480px);margin:auto;overflow:visible}
+.db-er text {font-size:18px;fill:currentColor;font-weight:600}
+.db-er path,.db-er ellipse,.db-er rect {fill:var(--bg);stroke:var(--muted);stroke-width:1.8}
+.db-er .db-node {animation:db-arrive .45s ease-out}
+.db-er .db-node :is(path,ellipse,rect) {stroke:var(--v);fill:var(--soft)}
+.db-er .db-node text,.db-er .db-many {fill:var(--v)}
+.db-er .db-wire {stroke:var(--v);stroke-dasharray:100;animation:db-draw .5s ease-out}
+.db-er .db-many {font:700 20px/1.5 Consolas,monospace;animation:db-arrive .36s ease-out}
+@keyframes db-light {from{box-shadow:inset 0 -20px var(--line)}}
+@keyframes db-arrive {from{transform:translateY(-7px);opacity:.2}}
+@keyframes db-draw {from{stroke-dashoffset:100}}
+@container(max-width:500px) {
+  .db-pair {gap:6px}
+  .db-grid table,.db-grid caption,.db-chip,.db-row > strong,.db-caption {font-size:.8rem}
+  .db-grid table td,.db-grid table th {padding:4px 2px;min-width:18px}
+  .db-tags,.db-row {gap:4px}
+  .db-chip {padding:4px 7px}
+  .db-sql {font-size:.79rem}
+  .db-sql span {padding:1px 6px}
+}
+@container(max-width:320px) {
+  .db-pair {grid-template-columns:1fr}
+}

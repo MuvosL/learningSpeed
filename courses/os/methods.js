@@ -1,5 +1,5 @@
 // 每种题型绑定一个知识点。题目通过 method 引用这里的 id。
-const methods = [
+osCourse.methods = [
   {
     "id": "bits",
     "lesson": 0,
