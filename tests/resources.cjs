@@ -70,6 +70,24 @@ try {
     const types=search(name).map(f=>f.type)
     assert.ok(types.includes('PDF')&&types.includes('DOCX'),name)
   }
+  const network=files.find(f=>f.path==='resources/计算机网络/2026计算机网络.pdf')
+  assert.ok(network,'Missing original network paper in staged downloads')
+  assert.equal(network.subject,'计算机网络')
+  assert.equal(network.type,'PDF')
+  assert.equal(fs.readFileSync(path.join(site,network.path)).toString('ascii',0,5),'%PDF-')
+  // A filename, a course alias, and clues from all eleven problems should find the same PDF.
+  for(const query of [network.name,'计网 2026','传播时延 100kbit/s','最长前缀 192.168.3.10',
+    '第三题 vlsm','NAT 195.123.0.34/30','183.80.72.48','主机 H 的子网掩码与默认网关',
+    '第七题 192.168.9.128/26','rip NET6','D 发送帧给 A','TCP 确认号 260','第11题','IPv6 110::1:5']){
+    assert.ok(search(query).includes(network),query)
+  }
+  const row=lib.cards([network],lib.terms('RIP'))
+  assert.match(row,/class="excerpt"[^>]*>.*第八题/)
+  const href='href="'+network.path.split('/').map(encodeURIComponent).join('/')+'"'
+  for(const cls of ['file-symbol','download']){
+    const anchor=row.match(new RegExp('<a [^>]*class="'+cls+'"[^>]*>\\s*<svg'))?.[0]
+    assert.ok(anchor?.includes(href)&&anchor.includes('download="'+network.name+'"'),cls)
+  }
   const tricky={...expected[0],title:'<script>',description:'"quoted" & 普通文字'}
   const card=lib.cards([tricky],[])
   assert.ok(card.includes('download="题 #2 + 100%.PdF"'))

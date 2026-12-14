@@ -3,7 +3,7 @@
   "private": true,
   "scripts": {
     "index": "node scripts/resources.cjs",
-    "test": "node tests/resources.cjs && node tests/study.cjs && node tests/sql.cjs",
+    "test": "node tests/resources.cjs && node tests/study.cjs && node tests/sql.cjs && node tests/network.cjs",
     "build": "node scripts/stage.cjs"
   },
   "dependencies": {

@@ -143,6 +143,10 @@ function completeLessons() {
   for(const l of lessons) {
     act('lesson:'+l.id)
     assert.ok(root.innerHTML.includes('这类题怎么做'))
+    if(course.reading){
+      assert.ok(course.reading[l.m] && root.innerHTML.includes(course.reading[l.m]),l.title)
+      assert.ok(resourceFiles.some(f=>f.subject===course.name && root.innerHTML.includes('download="'+f.name+'"')),l.title)
+    }
     act('related')
     assert.deepEqual(session.a,qs(l.id))
     for(const q of session.a) {
@@ -237,5 +241,92 @@ run(function reloadDatabase() {
   act('subject:os')
   assert.equal(db.done.length,lessons.length)
   assert.ok(bank.every(done))
+})
+run(function validateNetwork() {
+  const previous=new Map()
+  for(const id of ['database','os']){
+    act('subject:'+id)
+    previous.set(id,code())
+  }
+  act('search')
+  term='计算机网络 183.80.72.48'
+  const results=matches()
+  assert.match(results,/download="2026计算机网络\.pdf"/)
+  assert.ok(results.includes('data-do="subject:network"'))
+  assert.ok(results.includes('data-do="hit:network:lesson:2"'))
+  for(const [query,number] of [['计网 第11题',11],['第九题',9],['RIP',8],['TCP',10],['子网划分',3]]){
+    term=query
+    assert.ok(matches().includes('data-do="hit:network:paper:'+number+'"'),query)
+  }
+  act('subject:network')
+  assert.equal(course.key,'learningSpeed:network-study-v1')
+  assert.equal(code(),'CN1.|0')
+  assert.ok(modules.length>=6 && lessons.length>=11 && methods.length>=19 && bank.length>=57)
+  act('library:course')
+  assert.match(root.innerHTML,/download="2026计算机网络\.pdf"/)
+  assert.doesNotMatch(root.innerHTML,/data-do="subject:database"/)
+  validateContent()
+  const last=(id,v=0)=>Lab.catalog.get(id).build(v).at(-1)
+  for(const [v,t] of ['100.005 s','5.001 ms'].entries())assert.ok(last(0,v).visual.includes(t))
+  assert.match(last(1).visual,/D→5.*A→2.*C→4/s)
+  assert.match(last(1,1).visual,/D→4.*A→1.*C→3/s)
+  for(const v of [0,1])assert.ok(last(2,v).visual.includes('183.80.64.0/18'))
+  assert.match(last(3).visual,/255\.255\.255\.224.*192\.168\.1\.62/)
+  assert.match(last(4).visual,/\.0\/27.*\.32\/27.*\.64\/28.*\.80\/28.*\.95.*160/s)
+  assert.match(last(5).label,/②.*④.*不行/)
+  assert.match(last(5,1).label,/④.*可以/)
+  assert.match(last(5,2).label,/只有.*②/)
+  for(const [v,hop] of ['10.0.1.2','10.0.2.1','202.99.1.1'].entries())assert.ok(last(6,v).note.includes(hop))
+  assert.match(last(7).visual,/NET3.*7 · B.*NET4.*5 · B.*NET5.*4 · B/s)
+  assert.match(last(8).note,/195\.123\.0\.33/)
+  assert.match(last(8,1).note,/192\.168\.0\.3/)
+  for(const v of [0,1])assert.match(last(9,v).label,/260/)
+  const ipv6=['0110:0000:0000:0000:0000:0000:0001:0005','35ce:0:0:cd30:61ab::','2001:db8::1:0:0:1','2001:db8:0:a:1:2:3:4']
+  for(const [v,address] of ipv6.entries())assert.ok(last(10,v).visual.includes(address))
+  checkMethods()
+
+  act('practice')
+  act('single:0')
+  respond('0')
+  act('wrong')
+  assert.ok(wrong(bank[0]) && root.innerHTML.includes(bank[0].title))
+  const failed=code()
+  assert.match(failed,/^CN1\./)
+  // A failed question with the same numeric ID must stay in this course alone.
+  for(const [id,progress] of previous){
+    act('subject:'+id)
+    assert.equal(code(),progress)
+    restore(failed,true)
+    assert.equal(code(),progress)
+    assert.ok(!wrong(bank[0]))
+    const foreign=course.prefix+'.0|0|0,1,0,0'
+    act('subject:network')
+    restore(foreign,true)
+    assert.equal(code(),failed)
+    assert.ok(wrong(bank[0]))
+  }
+  act('watch:0')
+  act('quick')
+  assert.equal(session.a[0],bank[0])
+  act('ref')
+  assert.equal(lid,0)
+  act('resume')
+  respond('100')
+  assert.ok(!wrong(bank[0]) && miss(bank[0]))
+  completeLessons()
+  const completed=code()
+  act('progress')
+  restore(failed)
+  assert.equal(code(),failed)
+  restore(completed)
+  assert.equal(code(),completed)
+})
+run(function reloadNetwork() {
+  assert.equal(course.id,'network')
+  for(const id of ['network','database','os']){
+    act('subject:'+id)
+    assert.equal(db.done.length,lessons.length)
+    assert.ok(bank.every(done) && !bank.some(wrong) && miss(bank[0]),id)
+  }
   console.log('Progress, corrections, subject isolation and all study flows passed')
 })

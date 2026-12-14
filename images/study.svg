@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 290" fill="none" stroke="#204846" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round">
   <style>
-    #os{display:none}#os:target{display:block}#os:target+#database{display:none}
+    #os,#network{display:none}#os:target,#network:target{display:block}#os:target~#database,#network:target~#database{display:none}
     @keyframes float{50%{transform:translateY(-6px)}}
     @keyframes blink{0%,46%,49%,100%{transform:scaleY(1)}47%,48%{transform:scaleY(.08)}}
     @keyframes type{50%{transform:translateY(-4px)}}
@@ -37,6 +37,13 @@
         <path d="M0 15h67M0 33h67M0 51h67M15 0v66M33 0v66M51 0v66" stroke-width="6"/>
         <rect x="5" y="5" width="56" height="56" rx="10" fill="#39cdb0"/>
         <rect x="16" y="16" width="34" height="34" rx="4" fill="#fff8d4"/>
+      </g>
+      <g id="network">
+        <circle cx="32" cy="32" r="32" fill="#7de5ce"/>
+        <ellipse cx="32" cy="32" rx="15" ry="32"/>
+        <path d="M4 17q28 10 56 0M0 32h64M4 47q28-10 56 0"/>
+        <circle cx="47" cy="20" r="6" fill="#ffca53"/>
+        <circle cx="18" cy="44" r="5" fill="#fffbe0"/>
       </g>
       <g id="database">
         <path d="M0 13v44c0 17 67 17 67 0V13" fill="#4ed5bd"/>

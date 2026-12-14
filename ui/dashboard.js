@@ -9,6 +9,8 @@ const Dashboard = (() => {
     const learned=db.done.length,answered=bank.filter(done).length,mistakes=bank.filter(wrong).length
     const progress=pct(learned+answered,lessons.length+bank.length)
     const files=resourceFiles.filter(f=>f.subject===course.name)
+    const actions=Object.entries(course.activities||{})
+    const featured=actions.find(([,a])=>a.featured)
     const start=learned===lessons.length?'回顾知识点':db.started?'继续学习':'开始学习'
     const quickLink=(cmd,name,desc,tone,symbol)=>button(cmd,`<span class="badge ${tone}">${icon(symbol)}</span>
       <span><b>${name}</b><small>${desc}</small></span>${icon('next',17)}`,'shortcut')
@@ -20,7 +22,7 @@ const Dashboard = (() => {
         <div class="counts">${summary('book',lessons.length,'个知识点')}${summary('layers',methods.length,'种题型')}${summary('edit',bank.length,'道练习')}</div>
         <div class="course-actions">
           ${button('continue',start+icon('arrow',18),'btn primary')}
-          ${button('random','随机练习','btn','shuffle')}
+          ${featured?button(featured[0],featured[1].title,'btn',featured[1].icon):button('random','随机练习','btn','shuffle')}
         </div>
       </div>
       <img class="illustration" src="images/study.svg#${course.id}" alt="" fetchpriority="high">
@@ -60,7 +62,8 @@ const Dashboard = (() => {
           <div class="section-title"><h2>快捷入口</h2></div>
           <div>
             ${quickLink('labs','互动实验室',course.labs.size+' 个知识点的动画演示','green','play')}
-            ${course.sqlLessons?quickLink('sql','SQL 实战','写查询，查看运行结果','purple','window'):''}
+            ${actions.filter(([,a])=>!a.featured).map(([key,a])=>quickLink(key,a.name||a.title,a.desc,a.tone,a.icon)).join('')}
+            ${featured?quickLink('random','随机练习','抽取 10 道题检验掌握情况','blue','shuffle'):''}
             ${files.length?quickLink('library:course','配套资料下载',files.length+' 份讲义与试题','orange','download'):quickLink('guide','题型带练',methods.length+' 种题型的分步解法','blue','book')}
           </div>
         </section>

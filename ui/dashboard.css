@@ -131,7 +131,12 @@
  .context .textbtn{font-size:.8rem;padding:4px}
  .context .textbtn svg{display:none}
  .overview-details{padding:18px 9%}
- .subjects button{font-size:.81rem}
+ .subjects button{font-size:.81rem;gap:4px;padding:6px 8px}
+ .context{flex-wrap:wrap}
+}
+@media(max-width:390px){
+ .subjects button{padding:6px}
+ .subjects button svg{display:none}
 }
 @media(max-width:370px){
  .course-text{padding:13px}

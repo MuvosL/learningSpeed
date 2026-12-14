@@ -5,6 +5,10 @@ let course, modules, lessons, bank, methods, byMethod, db
 let listPage=0, lid=0, filterM=-1, filterL=-1, statusFilter=0, wrongFilter=0
 let session=null, seq=0, labMode, term=''
 const progressByCourse=new Map()
+let mountedActivity
+function activity(key=view){
+  if(course.activities && Object.hasOwn(course.activities,key))return course.activities[key]
+}
 function readSetting(key) {
   try {return localStorage.getItem('learningSpeed:'+key)} catch {local=false}
 }
@@ -45,7 +49,7 @@ const navigation=[
 function header(){
   $('#study').classList.toggle('dark',dark)
   const here=view==='quiz'?session.origin:view
-  const section=['read','labs','sql'].includes(here)?'home':here
+  const section=['read','labs'].includes(here)||activity(here)?'home':here
   const links=navigation.map(([id,name])=>
     `<button type="button" data-do="${id}" ${section===id?'class="active" aria-current="page"':''}>${name}</button>`
   ).join('')
@@ -56,12 +60,12 @@ function header(){
       <button type="button" aria-label="全站搜索" class="search" data-do="search">${icon('search',18)}<span>全站搜索</span><kbd>/</kbd></button>
       <button type="button" class="iconbtn" aria-label="切换明暗模式" title="切换明暗模式" data-do="dark">${icon(dark?'sun':'moon',21)}</button>
     </div></div>`
-  document.title=(navigation.find(([id])=>id===view)?.[1]||{read:lessons[lid]?.title,quiz:'答题',search:'全站搜索',labs:'互动实验室',sql:'SQL 实验室'}[view])+
+  document.title=(activity()?.title||navigation.find(([id])=>id===view)?.[1]||{read:lessons[lid]?.title,quiz:'答题',search:'全站搜索',labs:'互动实验室'}[view])+
     (['library','search'].includes(view)?'':' · '+course.name)+' · 速学自习室'
   $('.foot').textContent=local?'学习进度保存在当前浏览器，可在「学习进度」中复制进度码。':'当前环境仅能临时保存进度，请在「学习进度」复制进度码。'
 }
 function subjectBar(){
-  if(['home','library','search','quiz','read','sql'].includes(view))return ''
+  if(activity()||['home','library','search','quiz','read'].includes(view))return ''
   return `<div class="context">${Dashboard.tabs(course)}${view==='labs'?'':button('labs','互动实验室','textbtn','play')}</div>`
 }
 
@@ -158,10 +162,12 @@ function quickQuestions(id){
 function lessonView(){
   const l=lessons[lid],m=l.m
   const target=session?.ref?'resume':guideReturn==='guide'?'backGuide':guideReturn
-  const label={resume:'返回答题',backGuide:'返回题型带练',search:'返回搜索',labs:'返回互动实验室',home:'学习首页'}[target]
+  const label=activity(target)?'返回'+activity(target).title:{resume:'返回答题',backGuide:'返回题型带练',search:'返回搜索',labs:'返回互动实验室',home:'学习首页'}[target]
+  const tools=session?.ref?'':Object.entries(course.activities||{}).map(([key,a])=>
+    a.lessons?.[lid]!=null?button(key+':'+a.lessons[lid],a.label,'textbtn',a.icon):'').join('')
   const quick=session?.ref?button('resume','返回答题'):primary('quick','快速自测 · '+Math.min(3,qs(lid).length)+' 题','edit')
   const demo=Lab.catalog.has(lid)?`<section class="lab" aria-label="互动演示">${Lab.start(lid,seq,labMode)}</section>
-    <div class="lablearn">${button('explain','看解题步骤','textbtn','book')}${!session?.ref&&course.sqlLessons?.[lid]!=null?button('sql:'+course.sqlLessons[lid],'动手写 SQL','textbtn','window'):''}${quick}</div>`:''
+    <div class="lablearn">${button('explain','看解题步骤','textbtn','book')}${tools}${quick}</div>`:''
   return back(target,label)+`<div class="layout">
     <aside class="panel side"><h3 class="row">${badge(m)}${modules[m][0]}</h3>
       <button type="button" class="mobile-catalog" aria-expanded="false" aria-controls="topic-list" data-do="catalog">${icon('list')}${modules[m][0]} · 目录与资料${icon('down',16)}</button>
@@ -287,7 +293,8 @@ function searchView(){
 // Stable views have shareable hash URLs. Quiz answers stay in the current tab.
 function route(){
   if(view==='library'||view==='search')return '#/'+view
-  return '#/'+course.id+'/'+view+(view==='read'?'/'+lid:'')
+  const position=view==='read'?lid:activity()?.position?.()
+  return '#/'+course.id+'/'+view+(position==null?'':'/'+position)
 }
 function go(v){
   view=v
@@ -308,7 +315,10 @@ function loadRoute(){
     seq=0
     view='read'
   }else if(page==='quiz'&&session){session.ref=false;view='quiz'}
-  else if(page==='sql'&&course.sqlLessons)view='sql'
+  else if(page&&activity(page)){
+    activity(page).select?.(number===undefined?undefined:Number(number))
+    view=page
+  }
   else if(['home','practice','guide','labs','progress','wrong'].includes(page))view=page
   else view='home'
   if(view!=='quiz')session=null
@@ -325,10 +335,12 @@ function boot(){
 }
 function render(top){
  Lab.stop()
- if(view!=='sql')SqlPractice.stop()
+ mountedActivity?.stop?.()
+ mountedActivity=activity()
  header()
- root.innerHTML=subjectBar()+({home,library:Library.page,sql:SqlPractice.page,labs:labIndex,guide,read:lessonView,practice:collection,wrong:collection,quiz,progress,search:searchView})[view]()
- if(view==='sql')SqlPractice.mount()
+ const views={home,library:Library.page,labs:labIndex,guide,read:lessonView,practice:collection,wrong:collection,quiz,progress,search:searchView}
+ root.innerHTML=mountedActivity?mountedActivity.page():subjectBar()+views[view]()
+ mountedActivity?.mount?.()
  if(top)window.scrollTo(0,0)
  if(view==='search')$('#term').focus()
  if(view==='guide' && openGuide && top) $('#guideResults details[open]')?.scrollIntoView({block:'start'})
@@ -349,16 +361,16 @@ function act(cmd){
  if(k==='library'){Library.reset(v?course.name:'');session=null;go('library');return}
  if(k==='clearFiles'){Library.reset();render(false);return}
  if(k==='fileTag'){Library.tag(i);return}
- if(k==='sql'){
+ if(activity(k)){
    session=null
-   SqlPractice.select(i||0)
-   go('sql')
+   activity(k).select?.(v===undefined?undefined:i)
+   go(k)
    return
  }
  if(k==='hit'){
    const [,id,kind,value]=cmd.split(':')
    if(id!==course.id)activate(id)
-   return act(kind+':'+value)
+   return act(value===undefined?kind:kind+':'+value)
  }
  if(['home','labs','practice','progress','wrong','search','practiceM'].includes(k)){
  if(k==='search'&&view!=='read')term=''
@@ -369,7 +381,7 @@ function act(cmd){
    showGuide(v)
    return
  }
- if (view!=='read' && view!=='quiz') guideReturn=view==='search'?'search':'home'
+ if (view!=='read' && view!=='quiz') guideReturn=view==='search'||activity()?view:'home'
  switch(k){
  case 'catalog':{
    const control=$('.mobile-catalog')

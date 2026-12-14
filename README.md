@@ -2,16 +2,24 @@
 
 [学习首页](https://muvosl.github.io/learningSpeed/) · [题库下载](https://muvosl.github.io/learningSpeed/#/library) · [SQL 实验室](https://muvosl.github.io/learningSpeed/#/database/sql) · [查看部署](https://github.com/MuvosL/learningSpeed/actions)
 
-首页可切换数据库和操作系统。先选专题，播放或拖动演示，再展开例题，按题型练习。答错的题会进入本科目的错题本。按 `/` 可以跨科目查找知识点、解法、练习和可下载文件。
+首页可切换数据库、操作系统和[计算机网络](https://muvosl.github.io/learningSpeed/#/network/home)。先选专题，播放或拖动演示，再展开例题，按题型练习。答错的题会进入本科目的错题本。按 `/` 可以跨科目查找知识点、解法、练习和可下载文件。
 
 | 学科 | 专题 | 知识点 | 解题方法 | 练习题 |
 | --- | ---: | ---: | ---: | ---: |
 | [数据库](courses/database/) | 5 | 12 | 20 | 60 |
 | [操作系统](courses/os/) | 8 | 22 | 35 | 117 |
+| [计算机网络](courses/network/) | 6 | 11 | 19 | 57 |
 
 - 数据库涵盖 E-R 图、关系代数、SQL、函数依赖和规范化。[属性闭包](https://muvosl.github.io/learningSpeed/#/database/read/8) 演示的最后一帧允许自选属性，检查推导和候选码。SQL 实验室另有 5 道可执行查询题。
 - 操作系统保留从位与字节到进程调度、页面置换、磁盘管理的课程。原有题号、`learningSpeed:os-study-v1` 和 `OS1.` 进度码继续生效。数据库用单独的 `DB1.` 进度码。
 - 学习记录保存在当前浏览器。要换设备或从本地迁移到网站，分别进入每个科目的「学习进度」复制、恢复进度码。恢复会覆盖该科目原有记录。
+
+## 用 2026 计算机网络原卷复习
+
+- 从[原卷带练](https://muvosl.github.io/learningSpeed/#/network/paper/1)逐题做起，或在题库下载页搜索「计网 第9题」「RIP」「子网划分」。点击文件图标保存原版 PDF，点击对应的练习入口可直接填答案。
+- 11 道大题都能跳到[互动实验室](https://muvosl.github.io/learningSpeed/#/network/labs)看推导。交换机演示结束后可继续发帧，测试何时泛洪、何时单播。[子网实验室](https://muvosl.github.io/learningSpeed/#/network/subnet)可以更换 IP，拖动前缀查看按位与、地址范围和容量。普通子网按 /0 到 /30 进行算术演示，不处理点对点 /31 和单地址 /32。
+- 第 1 题按原解的公式还原指数。[第 7 题](https://muvosl.github.io/learningSpeed/#/network/paper/7)分别考虑参考解析假定的 /24 和未指定母网的情形。[第 9 题](https://muvosl.github.io/learningSpeed/#/network/paper/9)按拓扑图核对，另可切换到解析假定的端口编号。IPv6 规范写法参见 [RFC 5952 `4](https://www.rfc-editor.org/rfc/rfc5952.html#section-4)，路由更新规则参见 [RFC 2453 `3.9.2](https://www.rfc-editor.org/rfc/rfc2453.html#section-3.9.2)。
+- 计网进度码为 `CN1.`。原卷草稿和核对结果单独保存在本机浏览器，不包含在进度码中。自测按各大题原分值、题内各空等权计分，考试还应写出理由。课程练习与动画均在本地计算。
 
 ## 添加可下载的题目或资料
 
@@ -23,6 +31,9 @@ resources/
     catalog.json
     …原版讲义.pdf
     …知识点整理版.docx
+  计算机网络/
+    catalog.json
+    2026计算机网络.pdf
   高等数学/
     期末试卷/
       2026 年模拟卷.pdf
@@ -70,4 +81,5 @@ npm run build
 2. 每个题型有唯一的英文 `id`，通过 `lesson` 对应知识点。填写识别线索、分步方法、例题、推演与检查方法。每道练习用 `method` 关联解法，`src` 写来源，`why` 写解释。选择或判断题列 2～4 个不同的 `opts`，`answer` 为选项原文。数字填空题省略 `opts`，十六进制题加 `format: 'hex'`。
 3. 用 [Lab.register](animations/player.js) 为各知识点注册演示。每种模式返回由 `Lab.frame(步骤名, 图形 HTML, 解说)` 构成的帧数组。题目的 `demo` 可指定关联演示的起始模式，从 0 开始。
 4. 在该课所有脚本之后调用 [registerCourse](content/courses.js)，填写唯一的课程 ID、进度码前缀、学科名、图标及实验室配图。学科名与资料目录一致时会自动关联下载。参考 [注册示例](courses/database/register.js)。在 [index.html](index.html) 按科目依次加载脚本，每组以该科的注册脚本收尾。在 [发布脚本](scripts/stage.cjs) 中列出新增的公开配图。
-5. 用 [测试](tests/) 检查题型、演示、旧进度兼容和学习流程。新增课程时复用 `validateContent()`、`checkMethods()` 和 `completeLessons()` 补上覆盖。
+5. 学科专用工具可在 `activities` 中注册。`page()` 返回页面，`mount()` 绑定交互，`stop()` 清理后台任务。`lessons` 把知识点编号映射到工具的初始参数。可以用 `select()` 和 `position()` 处理分享链接中的题号，或用 `resource` 和 `questionNumber` 关联原件与对应题目。参考[计算机网络注册示例](courses/network/register.js)。
+6. 用 [测试](tests/) 检查题型、演示、旧进度兼容和学习流程。新增课程时复用 `validateContent()`、`checkMethods()` 和 `completeLessons()` 补上覆盖。
