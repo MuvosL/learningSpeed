@@ -411,7 +411,8 @@ function act(cmd){
  case 'dark':dark=!dark;writeSetting('theme',dark?'dark':'light');header();break
  case 'layout':db.list=i;save();render(false);break
  case 'continue':{let l=lessons[db.last];if(db.done.includes(l.id)&&qs(l.id).some(q=>!done(q)))begin(qs(l.id).filter(q=>!done(q)),'read',l.id);else openLesson(!db.done.includes(l.id)?l.id:lessons.find(x=>!db.done.includes(x.id))?.id??0);break}
- case 'lesson':if(view==='quiz')session=null;openLesson(i);break
+ case 'lesson':if(view==='quiz')session=null;openLesson(i,0,activity()?.lessonMode?.(i));break
+ case 'activityQuiz':if(activity()?.questions)begin(bank.filter(activity().questions));break
  case 'mark':if(db.done.includes(lid)){db.done=db.done.filter(x=>x!==lid);save()}else marked();render(false);break
  case 'related':marked();begin(qs(lid),'read',lid);break
  case 'random':begin(shuffle(bank).slice(0,10));break

@@ -61,7 +61,7 @@ function simulate(a,s){
     const n=order.length,angle=360/n
     const rings=Array.from(order,(c,i)=>{
       const rad=(i+.5)*angle*Math.PI/180
-      return `<circle cx="80" cy="80" r="50" fill="none" stroke="${['#9885ef','#66cfbb','#ffc369','#86b9fa','#ef95b1'][i]}" stroke-width="38" stroke-dasharray="${314.159/n-2} 315" transform="rotate(${i*angle-89} 80 80)"/>
+      return `<circle cx="80" cy="80" r="50" fill="none" stroke="${['#9885ef','#66cfbb','#ffc369','#86b9fa','#ef95b1','#79c9ec'][i]}" stroke-width="38" stroke-dasharray="${314.159/n-2} 315" transform="rotate(${i*angle-89} 80 80)"/>
         <text text-anchor="middle" x="${80+50*Math.sin(rad)}" y="${85-50*Math.cos(rad)}">${c}</text>`
     }).join('')
     return `<svg class="platter" viewBox="0 -5 160 165" role="img" aria-label="物理顺序 ${order}，磁头对准 ${order[position%n]} 起点">
@@ -70,7 +70,8 @@ function simulate(a,s){
       <circle cx="80" cy="80" r="18" fill="var(--paper)" stroke="var(--line)"/>
       <path d="M70 -4 L90 -4 L80 15Z" fill="var(--ink)"/></svg>`
   }
-  register([20],'一次磁盘访问的耗时',['6000 转/分','7200 转/分'],v=>{
+  register([20],'一次磁盘访问的耗时',['6000 转/分','7200 转/分','截图 · 4 块'],v=>{
+    if(v===2)return [0,1].map(i=>frame(i?'传输一个块':'一圈四块',platter('ABCD',i,0),i?'10 ÷ 4 = 2.5 ms。只算传输，不加寻道和旋转等待。':'磁头已经对准 A。一整圈 10 ms，四块等大。'))
     const period=60000/[6000,7200][v]
     const times=[0,4,4+period/2,4+period*.6]
     return ['起始','寻道','平均旋转等待','传输相邻两块'].map((label,i)=>frame(label,
@@ -78,7 +79,28 @@ function simulate(a,s){
       stat([['每圈时间',+period.toFixed(3)+' ms'],['累计用时',+times[i].toFixed(3)+' ms']]),
       ['每圈 20 块，随机起点。每圈毫秒数等于 60000 除以每分钟转数。','先花 4 ms 移动到目标磁道。','随机起点平均等待半圈，增加 '+(period/2).toFixed(3)+' ms。','传输 2/20 圈，再加 '+(period/10).toFixed(3)+' ms。'][i]))
   })
-  register([21],'旋转磁盘 · 顺排与交叉存放',['ABCD','ACBD','ABCDE','ADBEC'],v=>{
+  register([21],'旋转磁盘 · 顺排与交叉存放',['ABCD','ACBD','ABCDE','ADBEC','截图 · 顺排','截图 · 优化'],v=>{
+    if(v>=4){
+      const order=v===4?'012345':'024135'
+      let tick=0,wait=0
+      const frames=[]
+      function step(label,previous,note){
+        frames.push(frame(label,`<div class="diskstage">${platter(order,tick,previous)}<div><small>数字代表记录编号 · 每格 2 ms</small>
+          ${chips([...order],tick%6)}${stat([['累计',tick*2+' ms'],['等待',wait*2+' ms']])}</div></div>`,note))
+      }
+      step('对准 R0',0,'请求为 0 → 2 → 4 → 1 → 3 → 5。读完立即读下一条，不计处理时间。')
+      for(const r of '024135'){
+        const gap=(order.indexOf(r)-tick%6+6)%6
+        if(gap){
+          tick+=gap
+          wait+=gap
+          step('等待 R'+r,tick-gap,'还要转 '+gap+' 格，增加 '+gap*2+' ms。')
+        }
+        tick++
+        step('读完 R'+r,tick-1,r==='5'?'共 '+tick*2+' ms，读取 12 ms，额外等待 '+wait*2+' ms。':'读取占一格，磁头现在对准 R'+order[tick%6]+'。')
+      }
+      return frames
+    }
     const order=['ABCD','ACBD','ABCDE','ADBEC'][v],n=order.length,unit=20/n
     let tick=0,wait=0,last=0
     const frames=[]

@@ -7,7 +7,7 @@
 | 学科 | 专题 | 知识点 | 解题方法 | 练习题 |
 | --- | ---: | ---: | ---: | ---: |
 | [数据库](courses/database/) | 5 | 12 | 20 | 60 |
-| [操作系统](courses/os/) | 8 | 22 | 35 | 117 |
+| [操作系统](courses/os/) | 9 | 27 | 44 | 143 |
 | [计算机网络](courses/network/) | 6 | 11 | 19 | 57 |
 | [信息安全概论](courses/security/) | 7 | 21 | 21 | 69 |
 
@@ -16,7 +16,7 @@
 法规时间可核对[网络安全法](https://www.miit.gov.cn/jgsj/zfs/fl/art/2020/art_85f74fb2531449ddbe0d14b0484d2507.html)、[修改决定](https://www.cac.gov.cn/2025-10/29/c_1763461514706581.htm)、[密码法](https://www.nca.gov.cn/sca/xxgk/2023-06/04/content_1057225.shtml)、[数据安全法](https://www.cac.gov.cn/2021-06/11/c_1624994109921955.htm)和[个人信息保护法](https://www.cac.gov.cn/2021-08/20/c_1631050018956556.htm)。另见[等级保护管理办法](https://www.miit.gov.cn/jgsj/xxjsfzs/xxgk/art/2020/art_a981907528694176a61b5b52c2d19895.html)与[英国审计署 WannaCry 报告](https://www.nao.org.uk/reports/investigation-wannacry-cyber%20attack-and-the-nhs/)。
 
 - 数据库涵盖 E-R 图、关系代数、SQL、函数依赖和规范化。[属性闭包](https://muvosl.github.io/learningSpeed/#/database/read/8) 演示的最后一帧允许自选属性，检查推导和候选码。SQL 实验室另有 5 道可执行查询题。
-- 操作系统保留从位与字节到进程调度、页面置换、磁盘管理的课程。原有题号、`learningSpeed:os-study-v1` 和 `OS1.` 进度码继续生效。数据库用单独的 `DB1.` 进度码。
+- 操作系统的[截图带练](https://muvosl.github.io/learningSpeed/#/os/diskQuiz/0)包含去重后的 9 道单选与三组填空。单选进入错题本，填空独立核对。磁头调度并列演示截图的最远请求折返口径和走到物理端点的 SCAN。增补讲义原件可在题库按学科下载。原有题号、`learningSpeed:os-study-v1` 和 `OS1.` 进度码继续生效。数据库用单独的 `DB1.` 进度码。
 - 学习记录保存在当前浏览器。要换设备或从本地迁移到网站，分别进入每个科目的「学习进度」复制、恢复进度码。恢复会覆盖该科目原有记录。
 
 ## 用 2026 计算机网络原卷复习

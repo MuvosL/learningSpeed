@@ -92,6 +92,17 @@ run(function validateOS() {
   const last=(id,v)=>Lab.catalog.get(id).build(v,0,65).at(-1)
   for(const [v,t] of [190,180,260].entries())assert.ok(last(4,v).note.includes(t+' ms'))
   for(const [v,t] of [85,45,104,40].entries())assert.ok(last(21,v).note.includes('共 '+t+' ms'))
+  assert.equal(bank.filter(course.activities.diskQuiz.questions).length,9)
+  for(const [v,t] of [202,504,226,280].entries()){
+    assert.equal(DiskQuiz.distance(DiskQuiz.path(v)),t)
+    assert.ok(last(22,v).note.includes(t+' 个柱面'))
+    if(v<3)assert.equal(DiskQuiz.path(v).join('-'),bank[127+2*v].answer)
+  }
+  assert.match(last(21,4).note,/共 24 ms/)
+  assert.match(last(21,5).note,/共 12 ms/)
+  assert.match(last(23,1).note,/140/)
+  assert.match(last(23,2).note,/第 10 行第 0 列/)
+  assert.ok(Library.match(Library.terms('操作系统 增补版 交叉存放')).some(f=>f.type==='DOCX'))
   for(const [v,t] of ['13.40','7.00','9.20','12.00'].entries())assert.ok(last(5,v).visual.includes(t))
   assert.match(last(9,0).label,/死锁/)
   assert.match(last(9,1).label,/完成/)
