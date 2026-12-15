@@ -394,3 +394,22 @@ run(()=>{
   assert.equal(topicIndex(),6)
   console.log('Topic navigation and practice continuation passed')
 })
+
+run(()=>{
+  assert.equal(view,'landing')
+  assert.equal(route(),'#/')
+  for(const id of courses.keys()){
+    assert.ok(root.innerHTML.includes('href="#/'+id+'/home"'))
+    window.location={hash:'#/'+id+'/home'}
+    loadRoute()
+    assert.equal(course.id,id)
+    assert.equal(view,'home')
+    act('landing')
+    assert.equal(view,'landing')
+  }
+  window.location.hash='#/os/read/2'
+  loadRoute()
+  assert.equal(view,'read')
+  assert.equal(lid,2)
+  console.log('Landing page, course links and lesson deep links passed')
+})

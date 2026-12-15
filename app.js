@@ -43,15 +43,15 @@ const button=(action,label,css='btn',ico='')=>`<button type="button" class="${cs
 const badge=m=>`<span class="badge ${modules[m][2]}">${icon(modules[m][3])}</span>`
 function switcher(labels,active,cmd){return '<div class="segment">'+labels.map((s,i)=>button(cmd+':'+i,s,i===active?'chosen':'')).join('')+'</div>'}
 const navigation=[
-  ['home','练习'],['learn','学习'],['guide','题型带练'],['practice','专项练习'],
+  ['landing','选课'],['home','练习'],['learn','学习'],['guide','题型带练'],['practice','专项练习'],
   ['library','题库下载'],['wrong','错题本'],['progress','学习进度']
 ]
 function header(){
   $('#study').classList.toggle('dark',dark)
   $('header').innerHTML=`<div class="wrap">${Navigation.render({course,view,dark,button})}</div>`
   document.title=(activity()?.title||navigation.find(([id])=>id===view)?.[1]||{read:lessons[lid]?.title,quiz:'答题',search:'全站搜索',labs:'互动实验室'}[view])+
-    (['library','search'].includes(view)?'':' · '+course.name)+' · 速学自习室'
-  $('.foot').textContent=local?'学习进度保存在当前浏览器，可在「学习进度」中复制进度码。':'当前环境仅能临时保存进度，请在「学习进度」复制进度码。'
+    (['landing','library','search'].includes(view)?'':' · '+course.name)+' · 速学自习室'
+  $('.foot').textContent=view==='landing'?'按 / 搜索知识点、题目和资料':local?'学习进度保存在当前浏览器，可在「学习进度」中复制进度码。':'当前环境仅能临时保存进度，请在「学习进度」复制进度码。'
 }
 const practiceSet = m => m.items
 const methodsOf = id => methods.filter(m => m.lesson === id)
@@ -283,6 +283,7 @@ function searchView(){
 
 // Stable views have shareable hash URLs. Quiz answers stay in the current tab.
 function route(){
+  if(view==='landing')return '#/'
   if(view==='library'||view==='search')return '#/'+view
   const position=view==='read'?lid:activity()?.position?.()
   return '#/'+course.id+'/'+view+(position==null?'':'/'+position)
@@ -297,7 +298,8 @@ function loadRoute(){
   const last=readSetting('subject')
   const active=courses.has(id)?id:courses.has(last)?last:courses.keys().next().value
   if(course?.id!==active)activate(active)
-  if(id==='library'||id==='search')view=id
+  if(!id)view='landing'
+  else if(id==='library'||id==='search')view=id
   else if(page==='read' && /^\d+$/.test(number) && lessons[number]){
     session=null
     guideReturn='home'
@@ -329,7 +331,7 @@ function render(top){
  mountedActivity?.stop?.()
  mountedActivity=activity()
  header()
- const views={home,learn:home,library:Library.page,labs:labIndex,guide,read:lessonView,practice:collection,wrong:collection,quiz,progress,search:searchView}
+ const views={landing:Landing.page,home,learn:home,library:Library.page,labs:labIndex,guide,read:lessonView,practice:collection,wrong:collection,quiz,progress,search:searchView}
  root.innerHTML=mountedActivity?mountedActivity.page():views[view]()
  if(view==='home'||view==='learn'){
    const directory=$('.directory')
@@ -349,6 +351,8 @@ function marked(){if(!db.done.includes(lid))db.done.push(lid);save()}
 function shuffle(a){let b=[...a];for(let i=b.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b}
 function act(cmd){
  let [k,v]=cmd.split(':'),i=Number(v),s=session
+ if(k==='spin')return Landing.toggle()
+ if(k==='landing'){session=null;return go('landing')}
  if(k==='subject'){
    const target=['learn','progress','practice','wrong','guide','labs'].includes(view)?view:'home'
    if(course.id!==v)activate(v)
