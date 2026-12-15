@@ -330,3 +330,24 @@ run(function reloadNetwork() {
   }
   console.log('Progress, corrections, subject isolation and all study flows passed')
 })
+run(function security(){
+  act('subject:security')
+  assert.equal(code(),'IS1.|0')
+  validateContent()
+  assert.equal(bank.length,69)
+  assert.equal(bank.filter(q=>q.multi).length,4)
+  for(const q of bank.filter(q=>q.multi)){
+    assert.equal(q.multi.length,4)
+    assert.ok(compare(q,[...q.answer].reverse().join('')))
+    assert.ok(!compare(q,q.answer.slice(1)))
+  }
+  for(const [i,expected] of ['15,8,7,4,4','33,20,3,26,5','35,24,5,32,2','55,40,27,28,7'].entries()){
+    assert.equal(SecurityLab.compute(0,i).map(x=>x[2]).join(','),expected)
+  }
+  assert.equal(SecurityLab.compute(1,0).map(x=>x[2]).join(','),'4,10,18,18')
+  assert.equal(SecurityLab.compute(5,1).map(x=>x[2]).join(','),'33,20,7,31,4')
+  assert.equal(SecurityLab.round('11001010').map(x=>x[1]).join(','),'10001011,1000 ｜ 1011,110111,011101,0011,0110,1011,1110,11001010')
+  assert.equal(Library.match(Library.terms('信息安全概论 RSA')).length,2)
+  checkMethods()
+  completeLessons()
+})

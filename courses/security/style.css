@@ -1,0 +1,37 @@
+.sec-board{text-align:center;padding:12px 0}
+.sec-trail,.sec-bits,.sec-flow{display:flex;justify-content:center;align-items:center;gap:5px;margin:12px 0}
+.sec-trail span,.sec-bits>* ,.sec-flow b{background:var(--track);padding:9px 5px;border-radius:9px;font-size:clamp(.76rem,2vw,.96rem)}
+.sec-trail span{flex:1}
+.sec-bits>*{width:42px;font:600 1.05rem monospace}
+.sec-flow i{width:28%;height:3px;background:var(--line);position:relative}
+.sec-flow i:after{content:'';width:11px;height:11px;border-radius:50%;background:var(--solid);position:absolute;top:-4px;right:0}
+.sec-board h3{margin:16px 0 8px;color:var(--v)}
+.sec-board summary,.sec-tool summary{cursor:pointer;color:var(--v)}
+.sec-board details{font-size:.92rem}
+.sec-tool details{border-top:1px solid var(--line);padding:15px 0}
+.sec-tool details b{display:block;margin:12px 0}
+.sec-tool .row,.sec-tool h2,.sec-tool p{margin:18px 0}
+.sec-tool .btn{padding:8px 13px}
+.sec-tool select,.sec-tool input{display:block;background:var(--bg);padding:9px;border-radius:8px;border:1px solid var(--line);margin:6px 0;width:100%;min-width:0}
+.sec-tool label{display:block}
+.sec-tool small{display:block}
+#sec-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin:18px 0;align-items:start}
+#sec-form button{align-self:center}
+.sec-tool td,.sec-tool th{padding:8px;text-align:center}
+#sec-panel>table td:first-child{white-space:normal;overflow-wrap:anywhere;text-align:left}
+.sec-bits>*{min-width:0}
+.sec-tool .sec-axis{background:var(--soft)}
+#study .sec-on,.sec-tool [aria-pressed=true]{background:var(--solid);color:white}
+#sec-result{padding:18px;background:var(--soft);border-radius:10px}
+#multi input{accent-color:var(--solid);flex:none;width:18px;height:18px}
+#multi label{cursor:pointer}
+@media(prefers-reduced-motion:no-preference){
+ .sec-board .sec-on{animation:sec-step .36s ease-out}
+ .sec-flow i:after{animation:sec-send 1.35s ease-in-out infinite}
+ @keyframes sec-step{from{opacity:.4;transform:translateY(6px)}}
+ @keyframes sec-send{from{right:95%}to{right:0}}
+}
+@media(max-width:850px){.subjects button{padding-inline:8px;gap:4px}}
+@media(max-width:740px){.subjects button svg{display:none}.subjects button{padding-inline:6px}}
+@media(max-width:405px){.subjects{width:100%;display:grid;grid-template-columns:1fr 1fr}.subjects button{justify-content:center}.course-banner .illustration{top:31%;height:40%}}
+@media(min-width:406px) and (max-width:480px){.subjects button{font-size:.76rem;padding-inline:5px}}

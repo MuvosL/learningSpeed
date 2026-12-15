@@ -195,7 +195,7 @@ function filtered(){
 }
 function entry(q,cmd='single'){
  let r=db.r[q.id]
- return button(cmd+':'+q.id,`<div class="row meta"><span class="tag">${q.src}</span>${lessons[q.l].title} · ${q.opts?(q.opts.length===2?'判断':'选择'):'填空'}${r?(r.wrong?'<span class="bad">待订正 · 错 '+r.count+' 次</span>':'<span class="good">已答对</span>'):''}</div>${esc(q.title)}`,'entry')
+ return button(cmd+':'+q.id,`<div class="row meta"><span class="tag">${q.src}</span>${lessons[q.l].title} · ${q.multi?'多选':q.opts?(q.opts.length===2?'判断':'选择'):'填空'}${r?(r.wrong?'<span class="bad">待订正 · 错 '+r.count+' 次</span>':'<span class="good">已答对</span>'):''}</div>${esc(q.title)}`,'entry')
 }
 function collection(){
  let w=view==='wrong',a=filtered()
@@ -213,6 +213,7 @@ function begin(a,origin=view,lessonId=-1){
 }
 function compare(q,v){
  v=String(v).trim().normalize('NFKC').replaceAll('−','-')
+ if(q.multi)return [...v.toUpperCase()].sort().join("")===q.answer
  if(q.opts)return q.answer.normalize('NFKC').replaceAll('−','-')===v
  if(q.format==='hex'){
    const hex=v.toUpperCase().replace(/^0X/,'').replace(/H$/,'')
@@ -229,6 +230,15 @@ function respond(raw){
  db.r[q.id]={tries:r.tries+1,count:r.count+Number(!ok),wrong:!ok}
  save();render(false)
 }
+function multiChoice(q,ans){
+ const choices=q.multi.map((value,i)=>{
+   const letter='ABCD'[i],checked=ans?.raw.includes(letter),correct=q.answer.includes(letter)
+   return `<label class="opt ${ans?(correct?'good':checked?'bad':''):''}">
+     <input type="checkbox" name="choice" value="${letter}" ${checked?'checked':''} ${ans?'disabled':''}>
+     ${letter}. ${esc(value)}${ans&&correct?icon('check'):''}</label>`
+ }).join('')
+ return `<form id="multi"><small>选全且选对才得分。</small>${choices}${ans?'':'<button class="btn primary" disabled>提交答案</button>'}</form>`
+}
 function quiz(){
  let s=session,{a,pos,answers,lessonId,origin}=s,q=a[pos],ans=answers[pos]
  if(!q){
@@ -238,7 +248,7 @@ function quiz(){
  let l=lessons[q.l]
  return `<div class="quiz">${back('exit',origin==='guide'?'返回题型带练':origin==='read'?'返回知识点':origin==='wrong'?'返回错题本':origin==='home'?'返回首页':origin==='search'?'返回搜索':'返回题库')}
  <article class="panel"><div class="line responsive" style="margin-bottom:14px"><div class="row"><span class="tag">${q.src}</span><small>${l.title}</small></div><b>${pos+1} / ${a.length}</b></div>${bar(pos+Number(!!ans),a.length)}<h2>${esc(q.title)}</h2>
- ${q.opts?q.opts.map((v,i)=>`<button type="button" data-do="answer:${i}" ${ans?'disabled':''} class="opt ${ans?v===q.answer?'good':ans.raw===v?'bad':'':''}"><span>${'ABCD'[i]}</span>${esc(v)}${ans&&v===q.answer?icon('check'):''}</button>`).join(''):`<form class="row" id="fill"><input aria-label="填写答案" autocomplete="off" maxlength="80" required class="field" id="blank" placeholder="填写答案，无需单位" value="${ans?esc(ans.raw):''}" ${ans?'disabled':''}>${ans?'':'<button class="btn primary">提交答案</button>'}</form>`}
+ ${q.multi?multiChoice(q,ans):q.opts?q.opts.map((v,i)=>`<button type="button" data-do="answer:${i}" ${ans?'disabled':''} class="opt ${ans?v===q.answer?'good':ans.raw===v?'bad':'':''}"><span>${'ABCD'[i]}</span>${esc(v)}${ans&&v===q.answer?icon('check'):''}</button>`).join(''):`<form class="row" id="fill"><input aria-label="填写答案" autocomplete="off" maxlength="80" required class="field" id="blank" placeholder="填写答案，无需单位" value="${ans?esc(ans.raw):''}" ${ans?'disabled':''}>${ans?'':'<button class="btn primary">提交答案</button>'}</form>`}
  ${ans?`<div role="status" class="feedback ${ans.ok?'good':'bad'}"><b>${ans.ok?'回答正确':'回答有误，已加入错题本'}</b><p>正确答案　<strong>${esc(q.answer)}</strong></p><p>${esc(q.why)}</p></div>`:''}
  ${quizHelp(q,ans)}
  <div class="line responsive" style="margin-top:24px">${button('ref','看演示与知识点','textbtn','book')}<div class="row">${pos?button('previous','上一题'):''}${ans?primary('next',pos+1===a.length?'查看结果':'下一题'):''}</div></div></article></div>`
@@ -279,7 +289,7 @@ function matches(){
         `<span class="tag">${label}</span> ${esc(item.title)}${icon('next',16)}`,'entry result')).join('')
     const list=hits('lesson',c.lessons.filter(l=>ok(c.modules[l.m][0],l.title,l.tip,...l.steps,l.example)),'知识点')
       +hits('showMethod',c.methods.filter(m=>ok(m.title,m.cue,...m.steps,m.example,m.solution,m.check)),'题型')
-      +hits('single',c.bank.filter(q=>ok(q.src,q.title)),'练习')
+      +hits('single',c.bank.filter(q=>ok(q.src,q.title,...(q.opts||q.multi||[]))),'练习')
     if(list)html+=`<section class="panel"><h2>${c.name}</h2>${list}</section>`
   }
   return html||'<p class="panel">没有找到相关内容。试试“候选码”“缺页”或资料的文件名。</p>'
@@ -429,12 +439,16 @@ function act(cmd){
  }
 }
 document.addEventListener('click',e=>{let b=e.target.closest('[data-do]');if(b&&!b.disabled)act(b.dataset.do)})
-document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='fill')respond($('#blank').value)})
+document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='multi')respond(new FormData(e.target).getAll('choice').join(''));if(e.target.id==='fill')respond($('#blank').value)})
 document.addEventListener('input',e=>{
  if(e.target.id==='resourceTerm'){Library.input(e.target.value);return}
  if(e.target.id==='guideTerm'){guideTerm=e.target.value;openGuide='';$('#guideResults').innerHTML=methodResults();return}
  if(e.target.id==='term'){term=e.target.value;$('#results').innerHTML=matches()}})
 document.addEventListener('change',e=>{
+ if(e.target.form?.id==='multi'){
+   e.target.form.querySelector('button').disabled=!e.target.form.querySelector(':checked')
+   return
+ }
  if(e.target.dataset.library){Library.filter(e.target.dataset.library,e.target.value);return}
  let t=e.target.dataset.select,v=Number(e.target.value)
  if(!t)return

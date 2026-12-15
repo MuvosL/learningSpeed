@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 290" fill="none" stroke="#204846" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round">
   <style>
-    #os,#network{display:none}#os:target,#network:target{display:block}#os:target~#database,#network:target~#database{display:none}
+    #os,#security,#network{display:none}#os:target,#security:target,#network:target{display:block}#security:target~#database,#os:target~#database,#network:target~#database{display:none}
     @keyframes float{50%{transform:translateY(-6px)}}
     @keyframes blink{0%,46%,49%,100%{transform:scaleY(1)}47%,48%{transform:scaleY(.08)}}
     @keyframes type{50%{transform:translateY(-4px)}}
@@ -38,6 +38,7 @@
         <rect x="5" y="5" width="56" height="56" rx="10" fill="#39cdb0"/>
         <rect x="16" y="16" width="34" height="34" rx="4" fill="#fff8d4"/>
       </g>
+      <g id="security"><path fill="#7de5ce" d="M32 0 4 12v18q0 22 28 36 28-14 28-36V12Z"/><path stroke-width="6" d="m18 31 10 10 19-21"/></g>
       <g id="network">
         <circle cx="32" cy="32" r="32" fill="#7de5ce"/>
         <ellipse cx="32" cy="32" rx="15" ry="32"/>
