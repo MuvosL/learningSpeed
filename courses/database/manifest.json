@@ -1,0 +1,12 @@
+{
+  "order": 0,
+  "files": [
+    "labs.css",
+    "sql.css",
+    "content.js",
+    "questions.js",
+    "labs.js",
+    "sql.js",
+    "register.js"
+  ]
+}

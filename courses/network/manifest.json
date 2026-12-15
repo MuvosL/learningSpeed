@@ -1,0 +1,15 @@
+{
+  "order": 20,
+  "files": [
+    "links.css",
+    "address.css",
+    "practice.css",
+    "content.js",
+    "questions.js",
+    "links.js",
+    "address.js",
+    "subnet.js",
+    "paper.js",
+    "register.js"
+  ]
+}

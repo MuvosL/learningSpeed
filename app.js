@@ -38,38 +38,22 @@ function activate(id) {
   labMode=undefined
 }
 
-const qs=l=>bank.filter(q=>q.l===l),ls=m=>lessons.filter(l=>l.m===m),mq=m=>bank.filter(q=>lessons[q.l].m===m),done=q=>!!db.r[q.id],wrong=q=>!!db.r[q.id]?.wrong,miss=q=>!!db.r[q.id]?.count,pct=(a,b)=>Math.round(100*a/b),bar=(a,b)=>`<div class="bar"><i style="width:${pct(a,b)}%"></i></div>`
+const qs=l=>bank.filter(q=>q.l===l),ls=m=>course.topics[m].points,mq=m=>course.topics[m].questions,done=q=>!!db.r[q.id],wrong=q=>!!db.r[q.id]?.wrong,miss=q=>!!db.r[q.id]?.count,pct=(a,b)=>Math.round(100*a/b),bar=(a,b)=>`<div class="bar"><i style="width:${pct(a,b)}%"></i></div>`
 const button=(action,label,css='btn',ico='')=>`<button type="button" class="${css}" data-do="${action}">${ico?icon(ico):''}${label}</button>`,primary=(a,l,i)=>button(a,l,'btn primary',i),back=(a,l)=>button(a,l,'back','back')
 const badge=m=>`<span class="badge ${modules[m][2]}">${icon(modules[m][3])}</span>`
 function switcher(labels,active,cmd){return '<div class="segment">'+labels.map((s,i)=>button(cmd+':'+i,s,i===active?'chosen':'')).join('')+'</div>'}
 const navigation=[
-  ['home','学习首页'],['guide','题型带练'],['practice','专项练习'],
+  ['home','练习'],['learn','学习'],['guide','题型带练'],['practice','专项练习'],
   ['library','题库下载'],['wrong','错题本'],['progress','学习进度']
 ]
 function header(){
   $('#study').classList.toggle('dark',dark)
-  const here=view==='quiz'?session.origin:view
-  const section=['read','labs'].includes(here)||activity(here)?'home':here
-  const links=navigation.map(([id,name])=>
-    `<button type="button" data-do="${id}" ${section===id?'class="active" aria-current="page"':''}>${name}</button>`
-  ).join('')
-  $('header').innerHTML=`<div class="wrap">
-    ${button('home','<img src="images/mark.svg" width="37" height="37" alt="">速学自习室','brand')}
-    <nav aria-label="主导航">${links}</nav>
-    <div class="tools">
-      <button type="button" aria-label="全站搜索" class="search" data-do="search">${icon('search',18)}<span>全站搜索</span><kbd>/</kbd></button>
-      <button type="button" class="iconbtn" aria-label="切换明暗模式" title="切换明暗模式" data-do="dark">${icon(dark?'sun':'moon',21)}</button>
-    </div></div>`
+  $('header').innerHTML=`<div class="wrap">${Navigation.render({course,view,dark,button})}</div>`
   document.title=(activity()?.title||navigation.find(([id])=>id===view)?.[1]||{read:lessons[lid]?.title,quiz:'答题',search:'全站搜索',labs:'互动实验室'}[view])+
     (['library','search'].includes(view)?'':' · '+course.name)+' · 速学自习室'
   $('.foot').textContent=local?'学习进度保存在当前浏览器，可在「学习进度」中复制进度码。':'当前环境仅能临时保存进度，请在「学习进度」复制进度码。'
 }
-function subjectBar(){
-  if(activity()||['home','library','search','quiz','read'].includes(view))return ''
-  return `<div class="context">${Dashboard.tabs(course)}${view==='labs'?'':button('labs','互动实验室','textbtn','play')}</div>`
-}
-
-const practiceSet = m => bank.filter(q => q.method === m.id)
+const practiceSet = m => m.items
 const methodsOf = id => methods.filter(m => m.lesson === id)
 let guideModule = -1, guideTerm = '', openGuide = '', guideReturn = 'home'
 function methodMatch(m, term) {
@@ -134,8 +118,11 @@ function quizHelp(q,ans) {
     <div class="methodbody">${hint(m)}${worked(m)}</div></details>`
 }
 
+function topicIndex(){
+  return course.topics[db.topic]?db.topic:lessons[db.last].m
+}
 function home(){
-  return Dashboard.home(course,db,done,wrong,qs,ls,mq,button,badge,bar,pct)
+  return Dashboard.home({course,db,index:topicIndex(),learning:view==='learn',button,done,bar})
 }
 function labIndex(){
   return back('home','学习首页')+`<section class="panel labintro">
@@ -162,7 +149,7 @@ function quickQuestions(id){
 function lessonView(){
   const l=lessons[lid],m=l.m
   const target=session?.ref?'resume':guideReturn==='guide'?'backGuide':guideReturn
-  const label=activity(target)?'返回'+activity(target).title:{resume:'返回答题',backGuide:'返回题型带练',search:'返回搜索',labs:'返回互动实验室',home:'学习首页'}[target]
+  const label=activity(target)?'返回'+activity(target).title:{resume:'返回答题',backGuide:'返回题型带练',search:'返回搜索',labs:'返回互动实验室',learn:'返回专题学习',home:'练习首页'}[target]
   const tools=session?.ref?'':Object.entries(course.activities||{}).map(([key,a])=>
     a.lessons?.[lid]!=null?button(key+':'+a.lessons[lid],a.label,'textbtn',a.icon):'').join('')
   const quick=session?.ref?button('resume','返回答题'):primary('quick','快速自测 · '+Math.min(3,qs(lid).length)+' 题','edit')
@@ -227,6 +214,8 @@ function respond(raw){
  if(!q||s.answers[s.pos]||!String(raw).trim())return
  const ok=compare(q,raw),r=db.r[q.id]||{tries:0,count:0}
  s.answers[s.pos]={raw,ok}
+ db.lastMethod=q.method
+ db.topic=lessons[q.l].m
  db.r[q.id]={tries:r.tries+1,count:r.count+Number(!ok),wrong:!ok}
  save();render(false)
 }
@@ -253,22 +242,14 @@ function quiz(){
  ${quizHelp(q,ans)}
  <div class="line responsive" style="margin-top:24px">${button('ref','看演示与知识点','textbtn','book')}<div class="row">${pos?button('previous','上一题'):''}${ans?primary('next',pos+1===a.length?'查看结果':'下一题'):''}</div></div></article></div>`
 }
-function code(){
- return course.prefix+'.'+[db.done.join('-'),db.last,...Object.entries(db.r).map(([i,r])=>[i,r.tries,r.count,+r.wrong].join(','))].join('|')
-}
+function code(){return ProgressCode.encode(course,db)}
 function restore(v,quiet=false){
- try{
- const prefix=course.prefix+'.'
- if(!v.startsWith(prefix)||!/^[0-9,|-]+$/.test(v.slice(prefix.length)))throw 0
- let [a,b,...rows]=v.slice(prefix.length).split('|'),d=a?a.split('-').map(Number):[],r={}
- if(!/^[0-9]+$/.test(b)||!Number.isInteger(+b)||!lessons[+b]||d.some(i=>!lessons[i])||new Set(d).size!==d.length)throw 0
- for(let row of rows){
- let [i,t,n,w]=row.split(',').map(Number)
- if(!/^[0-9]+,[0-9]+,[0-9]+,[01]$/.test(row)||r[i]||!Number.isInteger(i)||!bank[i]||!Number.isSafeInteger(t)||t<1||!Number.isInteger(n)||n<0||n>t||![0,1].includes(w)||w>n||(!w&&n===t))throw 0
- r[i]={tries:t,count:n,wrong:!!w}
+ const data=ProgressCode.decode(course,v)
+ if(data){
+   Object.assign(db,data)
+   if(!quiet){save();render(false)}
  }
- Object.assign(db,{done:d,last:+b,r,started:true});if(!quiet){save();render(false);$('#msg').textContent='进度已恢复'}
- }catch{if(!quiet)$('#msg').textContent='进度码无效，请检查学科和内容是否完整。'}
+ if(!quiet)$('#msg').textContent=data?'进度已恢复':'进度码无效，请检查学科和内容是否完整。'
 }
 function progress(){
  let a=bank.filter(done).length,w=bank.filter(wrong).length
@@ -329,7 +310,7 @@ function loadRoute(){
     activity(page).select?.(number===undefined?undefined:Number(number))
     view=page
   }
-  else if(['home','practice','guide','labs','progress','wrong'].includes(page))view=page
+  else if(['home','learn','practice','guide','labs','progress','wrong'].includes(page))view=page
   else view='home'
   if(view!=='quiz')session=null
   render(true)
@@ -348,15 +329,20 @@ function render(top){
  mountedActivity?.stop?.()
  mountedActivity=activity()
  header()
- const views={home,library:Library.page,labs:labIndex,guide,read:lessonView,practice:collection,wrong:collection,quiz,progress,search:searchView}
- root.innerHTML=mountedActivity?mountedActivity.page():subjectBar()+views[view]()
+ const views={home,learn:home,library:Library.page,labs:labIndex,guide,read:lessonView,practice:collection,wrong:collection,quiz,progress,search:searchView}
+ root.innerHTML=mountedActivity?mountedActivity.page():views[view]()
+ if(view==='home'||view==='learn'){
+   const directory=$('.directory')
+   const selected=directory.querySelector?.('[aria-pressed=true]')
+   if(selected)directory.scrollLeft=selected.offsetLeft-directory.offsetLeft-16
+ }
  mountedActivity?.mount?.()
  if(top)window.scrollTo(0,0)
  if(view==='search')$('#term').focus()
  if(view==='guide' && openGuide && top) $('#guideResults details[open]')?.scrollIntoView({block:'start'})
 }
 function openLesson(i,sequence=0,mode){
- lid=i;db.last=i;db.started=true;save();seq=sequence;labMode=mode
+ lid=i;db.topic=lessons[i].m;db.last=i;db.started=true;save();seq=sequence;labMode=mode
  go('read')
 }
 function marked(){if(!db.done.includes(lid))db.done.push(lid);save()}
@@ -364,7 +350,7 @@ function shuffle(a){let b=[...a];for(let i=b.length-1;i>0;i--){let j=Math.floor(
 function act(cmd){
  let [k,v]=cmd.split(':'),i=Number(v),s=session
  if(k==='subject'){
-   const target=['progress','practice','wrong','guide','labs'].includes(view)?view:'home'
+   const target=['learn','progress','practice','wrong','guide','labs'].includes(view)?view:'home'
    if(course.id!==v)activate(v)
    return act(target)
  }
@@ -382,7 +368,7 @@ function act(cmd){
    if(id!==course.id)activate(id)
    return act(value===undefined?kind:kind+':'+value)
  }
- if(['home','labs','practice','progress','wrong','search','practiceM'].includes(k)){
+ if(['home','learn','labs','practice','progress','wrong','search','practiceM'].includes(k)){
  if(k==='search'&&view!=='read')term=''
  listPage=0;filterL=-1;filterM=k==='practiceM'?i:-1;statusFilter=0;wrongFilter=0;session=null;go(k==='practiceM'?'practice':k);return
  }
@@ -391,7 +377,7 @@ function act(cmd){
    showGuide(v)
    return
  }
- if (view!=='read' && view!=='quiz') guideReturn=view==='search'||activity()?view:'home'
+ if (view!=='read' && view!=='quiz') guideReturn=view==='learn'||view==='search'||activity()?view:'home'
  switch(k){
  case 'catalog':{
    const control=$('.mobile-catalog')
@@ -406,10 +392,15 @@ function act(cmd){
  case 'clearGuide':showGuide();break
  case 'drill':
    if(view==='guide')openGuide=v
-   begin(practiceSet(byMethod.get(v)),view,view==='read'?lid:-1)
+   {
+     const all=practiceSet(byMethod.get(v))
+     const pending=view==='home'?all.filter(q=>!done(q)):[]
+     begin(pending.length?pending:all,view,view==='read'?lid:-1)
+   }
    break
  case 'dark':dark=!dark;writeSetting('theme',dark?'dark':'light');header();break
- case 'layout':db.list=i;save();render(false);break
+ case 'topic':db.topic=i;save();render(false);break
+ case 'topicGuide':guideModule=topicIndex();guideTerm=openGuide='';go('guide');break
  case 'continue':{let l=lessons[db.last];if(db.done.includes(l.id)&&qs(l.id).some(q=>!done(q)))begin(qs(l.id).filter(q=>!done(q)),'read',l.id);else openLesson(!db.done.includes(l.id)?l.id:lessons.find(x=>!db.done.includes(x.id))?.id??0);break}
  case 'lesson':if(view==='quiz')session=null;openLesson(i,0,activity()?.lessonMode?.(i));break
  case 'activityQuiz':if(activity()?.questions)begin(bank.filter(activity().questions));break
@@ -446,6 +437,7 @@ document.addEventListener('input',e=>{
  if(e.target.id==='guideTerm'){guideTerm=e.target.value;openGuide='';$('#guideResults').innerHTML=methodResults();return}
  if(e.target.id==='term'){term=e.target.value;$('#results').innerHTML=matches()}})
 document.addEventListener('change',e=>{
+ if(e.target.id==='subject')return act('subject:'+e.target.value)
  if(e.target.form?.id==='multi'){
    e.target.form.querySelector('button').disabled=!e.target.form.querySelector(':checked')
    return

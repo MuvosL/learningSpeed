@@ -1,8 +1,41 @@
 # 速学自习室
 
-[学习首页](https://muvosl.github.io/learningSpeed/) · [题库下载](https://muvosl.github.io/learningSpeed/#/library) · [SQL 实验室](https://muvosl.github.io/learningSpeed/#/database/sql) · [查看部署](https://github.com/MuvosL/learningSpeed/actions)
+**一个帮大家在期末复习时快速抓住重点的学习站点，附有部分课程讲义、专题训练和试卷。**
 
-首页可切换数据库、操作系统和[计算机网络](https://muvosl.github.io/learningSpeed/#/network/home)。先选专题，播放或拖动演示，再展开例题，按题型练习。答错的题会进入本科目的错题本。按 `/` 可以跨科目查找知识点、解法、练习和可下载文件。
+[进入自习室](https://muvosl.github.io/learningSpeed/) · [查找复习资料](https://muvosl.github.io/learningSpeed/#/library)
+
+期末周，几门课挤在一起，翻开几百页课件，最难的常常是决定先看哪一页。有时明明记得公式，换个问法就不知道从哪一步开始。做这个站点，就是希望大家带着一道不会的题进来，能找到对应的知识点，看懂解题过程，再独立做出一道同类题。
+
+你可以按老师划的范围逐章复习，也可以按 `/` 搜一个卡住你的词，比如「页面置换」「候选码」或「子网划分」。每门课都按专题整理了知识点、解题步骤和练习题，方便把有限的时间留给最需要补的地方。
+
+## 今天想复习哪门课？
+
+| 课程 | 可以从这些重点开始 | 动手练一练 |
+| --- | --- | --- |
+| [数据库](https://muvosl.github.io/learningSpeed/#/database/home) | E-R 图、关系代数、SQL、函数依赖与规范化 | [写一条 SQL，运行后核对结果](https://muvosl.github.io/learningSpeed/#/database/sql) |
+| [操作系统](https://muvosl.github.io/learningSpeed/#/os/home) | 进程调度、同步与死锁、页面置换、磁盘与文件管理 | [跟着演示推一遍算法](https://muvosl.github.io/learningSpeed/#/os/labs) |
+| [计算机网络](https://muvosl.github.io/learningSpeed/#/network/home) | 交换机转发、子网划分、路由更新 | [从 2026 年原卷第 1 题开始](https://muvosl.github.io/learningSpeed/#/network/paper/1) |
+| [信息安全概论](https://muvosl.github.io/learningSpeed/#/security/home) | 密码体制、密钥交换、访问控制与案例分析 | [进入考前演练](https://muvosl.github.io/learningSpeed/#/security/workshop/0) |
+
+## 如果只剩半小时
+
+1. **用 5 分钟找薄弱点。** 对照考试范围选一个专题，先做两道题。记下自己卡在了读题、选方法还是计算。
+2. **用 10 分钟弄懂关键一步。** 打开「学习」看题型带练。遇到算法题，先暂停演示，自己猜下一步，再播放核对。
+3. **用 10 分钟独立做同类题。** 回到「练习」，换一道题从头做。能说清为什么选这个方法，再往下走。
+4. **留 5 分钟订正。** 打开「错题本」，遮住答案重新推一遍。下次复习可以直接从还没订正的题开始。
+
+比如复习页面置换时，可以把同一串页面访问序列分别用 FIFO 和 LRU 算一遍。每次命中时停一下，想想这次访问会不会改变下一次被换出的页面。弄清两种算法分别看的是「什么时候装入」和「最近什么时候用过」，再做变式题就有了判断依据。
+
+## 讲义、试卷和进度
+
+- **找资料**　打开[资料库](https://muvosl.github.io/learningSpeed/#/library)，按学科筛选或搜索关键词。这里收录了数据库专题训练与模拟试卷、操作系统增补讲义、计算机网络原卷和信息安全概论模拟卷等资料。
+- **换设备**　学习记录保存在当前浏览器。换设备或清理浏览器数据前，请在「进度」里分别复制各科进度码。恢复时会覆盖该科已有记录。
+- **核对范围**　题解供复习参考。不同课程的考试范围和解题约定可能不同，请优先对照本学期的教学要求。发现题目或解析有误，欢迎[反馈学科、题号和推导过程](https://github.com/MuvosL/learningSpeed/issues)。
+
+## 课程详情与参考来源
+
+<details>
+<summary>展开查看题量、专项工具和部分题目的解题约定</summary>
 
 | 学科 | 专题 | 知识点 | 解题方法 | 练习题 |
 | --- | ---: | ---: | ---: | ---: |
@@ -11,22 +44,27 @@
 | [计算机网络](courses/network/) | 6 | 11 | 19 | 57 |
 | [信息安全概论](courses/security/) | 7 | 21 | 21 | 69 |
 
-在[信息安全概论](https://muvosl.github.io/learningSpeed/#/security/home)里，建议先做两道 20 分题，再复习密码体制和案例。课程将共享对话中的讲解和纠错归纳到各专题，配有 21 道自测和模拟 A、B 卷的 48 道客观题。多选题需选全选对。[考前演练](https://muvosl.github.io/learningSpeed/#/security/workshop/0)提供 RSA、DH 计算核对，S₁ 查表和权限判定。[期末卷复盘](https://muvosl.github.io/learningSpeed/#/security/workshop/4)中的答案为复习参考。课程进度码为 `IS1.`。
+在[信息安全概论](https://muvosl.github.io/learningSpeed/#/security/home)里，建议先做两道 20 分题，再复习密码体制和案例。课程配有 21 道自测和模拟 A、B 卷的 48 道客观题。多选题需选全选对。[考前演练](https://muvosl.github.io/learningSpeed/#/security/workshop/0)提供 RSA、DH 计算核对，S₁ 查表和权限判定。[期末卷复盘](https://muvosl.github.io/learningSpeed/#/security/workshop/4)中的答案为复习参考。课程进度码为 `IS1.`。
 
 法规时间可核对[网络安全法](https://www.miit.gov.cn/jgsj/zfs/fl/art/2020/art_85f74fb2531449ddbe0d14b0484d2507.html)、[修改决定](https://www.cac.gov.cn/2025-10/29/c_1763461514706581.htm)、[密码法](https://www.nca.gov.cn/sca/xxgk/2023-06/04/content_1057225.shtml)、[数据安全法](https://www.cac.gov.cn/2021-06/11/c_1624994109921955.htm)和[个人信息保护法](https://www.cac.gov.cn/2021-08/20/c_1631050018956556.htm)。另见[等级保护管理办法](https://www.miit.gov.cn/jgsj/xxjsfzs/xxgk/art/2020/art_a981907528694176a61b5b52c2d19895.html)与[英国审计署 WannaCry 报告](https://www.nao.org.uk/reports/investigation-wannacry-cyber%20attack-and-the-nhs/)。
 
 - 数据库涵盖 E-R 图、关系代数、SQL、函数依赖和规范化。[属性闭包](https://muvosl.github.io/learningSpeed/#/database/read/8) 演示的最后一帧允许自选属性，检查推导和候选码。SQL 实验室另有 5 道可执行查询题。
 - 操作系统的[截图带练](https://muvosl.github.io/learningSpeed/#/os/diskQuiz/0)包含去重后的 9 道单选与三组填空。单选进入错题本，填空独立核对。磁头调度并列演示截图的最远请求折返口径和走到物理端点的 SCAN。增补讲义原件可在题库按学科下载。原有题号、`learningSpeed:os-study-v1` 和 `OS1.` 进度码继续生效。数据库用单独的 `DB1.` 进度码。
-- 学习记录保存在当前浏览器。要换设备或从本地迁移到网站，分别进入每个科目的「学习进度」复制、恢复进度码。恢复会覆盖该科目原有记录。
 
-## 用 2026 计算机网络原卷复习
+### 用 2026 计算机网络原卷复习
 
 - 从[原卷带练](https://muvosl.github.io/learningSpeed/#/network/paper/1)逐题做起，或在题库下载页搜索「计网 第9题」「RIP」「子网划分」。点击文件图标保存原版 PDF，点击对应的练习入口可直接填答案。
 - 11 道大题都能跳到[互动实验室](https://muvosl.github.io/learningSpeed/#/network/labs)看推导。交换机演示结束后可继续发帧，测试何时泛洪、何时单播。[子网实验室](https://muvosl.github.io/learningSpeed/#/network/subnet)可以更换 IP，拖动前缀查看按位与、地址范围和容量。普通子网按 /0 到 /30 进行算术演示，不处理点对点 /31 和单地址 /32。
 - 第 1 题按原解的公式还原指数。[第 7 题](https://muvosl.github.io/learningSpeed/#/network/paper/7)分别考虑参考解析假定的 /24 和未指定母网的情形。[第 9 题](https://muvosl.github.io/learningSpeed/#/network/paper/9)按拓扑图核对，另可切换到解析假定的端口编号。IPv6 规范写法参见 [RFC 5952 `4](https://www.rfc-editor.org/rfc/rfc5952.html#section-4)，路由更新规则参见 [RFC 2453 `3.9.2](https://www.rfc-editor.org/rfc/rfc2453.html#section-3.9.2)。
 - 计网进度码为 `CN1.`。原卷草稿和核对结果单独保存在本机浏览器，不包含在进度码中。自测按各大题原分值、题内各空等权计分，考试还应写出理由。课程练习与动画均在本地计算。
 
-## 添加可下载的题目或资料
+</details>
+
+## 维护站点
+
+[课程维护与新增科目指南](courses/README.md) · [查看部署记录](https://github.com/MuvosL/learningSpeed/actions)
+
+### 添加可下载的题目或资料
 
 把可以公开的原件放进 [resources](resources/)，第一层目录名就是学科名。下级目录可按年份、题型等自行组织。只添加下载资料时，无需编写课程代码。
 
@@ -85,6 +123,6 @@ npm run build
 1. 在 `courses/<课程 ID>/` 定义 `modules`、`lessons`、`methods` 和 `bank`。参考 [数据库课程](courses/database/content.js)、[练习](courses/database/questions.js) 和 [操作系统分模块题库](courses/os/questions/)。知识点和练习题在各自科目内分别从 0 连续编号，新增时追加，已发布的编号保持不变。
 2. 每个题型有唯一的英文 `id`，通过 `lesson` 对应知识点。填写识别线索、分步方法、例题、推演与检查方法。每道练习用 `method` 关联解法，`src` 写来源，`why` 写解释。选择或判断题列 2～4 个不同的 `opts`，`answer` 为选项原文。数字填空题省略 `opts`，十六进制题加 `format: 'hex'`。
 3. 用 [Lab.register](animations/player.js) 为各知识点注册演示。每种模式返回由 `Lab.frame(步骤名, 图形 HTML, 解说)` 构成的帧数组。题目的 `demo` 可指定关联演示的起始模式，从 0 开始。
-4. 在该课所有脚本之后调用 [registerCourse](content/courses.js)，填写唯一的课程 ID、进度码前缀、学科名、图标及实验室配图。学科名与资料目录一致时会自动关联下载。参考 [注册示例](courses/database/register.js)。在 [index.html](index.html) 按科目依次加载脚本，每组以该科的注册脚本收尾。在 [发布脚本](scripts/stage.cjs) 中列出新增的公开配图。
+4. 在该课所有脚本之后调用 [registerCourse](content/courses.js)，填写唯一的课程 ID、进度码前缀、学科名、图标及实验室配图。学科名与资料目录一致时会自动关联下载。参考 [注册示例](courses/database/register.js)。在课程目录的 `manifest.json` 中列出加载顺序，以注册脚本收尾，再运行 `npm run courses` 更新入口。在 [发布脚本](scripts/stage.cjs) 中列出新增的公开配图。
 5. 学科专用工具可在 `activities` 中注册。`page()` 返回页面，`mount()` 绑定交互，`stop()` 清理后台任务。`lessons` 把知识点编号映射到工具的初始参数。可以用 `select()` 和 `position()` 处理分享链接中的题号，或用 `resource` 和 `questionNumber` 关联原件与对应题目。参考[计算机网络注册示例](courses/network/register.js)。
 6. 用 [测试](tests/) 检查题型、演示、旧进度兼容和学习流程。新增课程时复用 `validateContent()`、`checkMethods()` 和 `completeLessons()` 补上覆盖。

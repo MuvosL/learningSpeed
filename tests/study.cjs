@@ -362,3 +362,35 @@ run(function security(){
   checkMethods()
   completeLessons()
 })
+
+run(()=>{
+  for(const [id,c] of courses){
+    act('subject:'+id)
+    act('home')
+    assert.equal(c.topics.flatMap(t=>t.questions).length,c.bank.length)
+    for(const [i,t] of c.topics.entries()){
+      act('topic:'+i)
+      assert.equal(topicIndex(),i)
+      act('learn')
+      assert.ok(root.innerHTML.includes('data-do="lesson:'+t.points[0].id+'"'))
+      act('topicGuide')
+      assert.equal(guideModule,i)
+      act('home')
+      assert.ok(root.innerHTML.includes('data-do="drill:'+t.types[0].id+'"'))
+    }
+  }
+  act('subject:os')
+  act('topic:6')
+  db.r={}
+  act('drill:lru')
+  const first=session.a[0]
+  respond(first.answer)
+  act('exit')
+  act('drill:lru')
+  assert.ok(!session.a.includes(first))
+  act('exit')
+  act('subject:network')
+  act('subject:os')
+  assert.equal(topicIndex(),6)
+  console.log('Topic navigation and practice continuation passed')
+})

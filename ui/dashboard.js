@@ -1,74 +1,37 @@
-const Dashboard = (() => {
-  function tabs(course){
-    return `<div class="subjects" role="group" aria-label="切换学科">${[...courses.values()].map(c=>
-      `<button type="button" data-do="subject:${c.id}" aria-pressed="${course.id===c.id}">${icon(c.icon,17)}${c.name}</button>`
-    ).join('')}</div>`
-  }
-  function home(course,db,done,wrong,qs,ls,mq,button,badge,bar,pct){
-    const {lessons,modules,methods,bank}=course
-    const learned=db.done.length,answered=bank.filter(done).length,mistakes=bank.filter(wrong).length
-    const progress=pct(learned+answered,lessons.length+bank.length)
-    const files=resourceFiles.filter(f=>f.subject===course.name)
-    const actions=Object.entries(course.activities||{})
-    const featured=actions.find(([,a])=>a.featured)
-    const start=learned===lessons.length?'回顾知识点':db.started?'继续学习':'开始学习'
-    const quickLink=(cmd,name,desc,tone,symbol)=>button(cmd,`<span class="badge ${tone}">${icon(symbol)}</span>
-      <span><b>${name}</b><small>${desc}</small></span>${icon('next',17)}`,'shortcut')
-    const summary=(type,n,text)=>`<span>${icon(type,17)}${n} ${text}</span>`
-    return `<section class="course-banner">
-      <div class="course-text">
-        ${tabs(course)}
-        <h1>${course.title}</h1>
-        <div class="counts">${summary('book',lessons.length,'个知识点')}${summary('layers',methods.length,'种题型')}${summary('edit',bank.length,'道练习')}</div>
-        <div class="course-actions">
-          ${button('continue',start+icon('arrow',18),'btn primary')}
-          ${featured?button(featured[0],featured[1].title,'btn',featured[1].icon):button('random','随机练习','btn','shuffle')}
-        </div>
-      </div>
-      <img class="illustration" src="images/study.svg#${course.id}" alt="" fetchpriority="high">
-    </section>
-    <div class="dashboard">
-      <section>
-        <div class="section-title">
-          <h2>知识专题 <small>${modules.length}</small></h2>
-          <div class="layout-buttons" role="group" aria-label="专题布局">${['网格','列表'].map((t,i)=>
-            `<button type="button" aria-label="${t}视图" aria-pressed="${Number(!!db.list)===i}" title="${t}视图" data-do="layout:${i}">${icon(i?'list':'grid',18)}</button>`
-          ).join('')}</div>
-        </div>
-        <div class="topics ${db.list?'compact':''}">
-        ${modules.map(([name,desc,color],i)=>{
-          const points=ls(i),questions=mq(i),read=l=>db.done.includes(l.id)
-          const a=points.filter(read).length+questions.filter(done).length,b=points.length+questions.length
-          const target=points.find(l=>!read(l))||points.find(l=>qs(l.id).some(q=>!done(q)))||points[0]
-          return button('lesson:'+target.id,`<span class="topic-title">${badge(i)}<span><b>${name}</b>
-              <small>${desc}</small></span>${icon('next',17)}</span>
-            <span class="topic-progress"><span>${points.length} 个知识点<span class="dot">·</span>${questions.length} 道题</span>
-            <span>${pct(a,b)}%</span></span>${bar(a,b)}`,'topic '+color)
-        }).join('')}</div>
-      </section>
-      <aside class="dashboard-side">
-        <section class="overview">
-          <div class="section-title"><h2>学习概览</h2>${button('progress','查看详情'+icon('next',15),'more')}</div>
-          <div class="overview-details">
-            <div class="ring" style="--progress:${progress}%"><span><b>${progress}<em>%</em></b>总进度</span></div>
-            <div class="numbers">
-              <div>已学知识点 <span><b>${learned}</b> / ${lessons.length}</span></div>
-              <div>已做练习 <span><b>${answered}</b> / ${bank.length}</span></div>
-              <button type="button" data-do="wrong">待订正 <span><b>${mistakes}</b> 题</span></button>
-            </div>
-          </div>
-        </section>
-        <section class="shortcuts">
-          <div class="section-title"><h2>快捷入口</h2></div>
-          <div>
-            ${quickLink('labs','互动实验室',course.labs.size+' 个知识点的动画演示','green','play')}
-            ${actions.filter(([,a])=>!a.featured).map(([key,a])=>quickLink(key,a.name||a.title,a.desc,a.tone,a.icon)).join('')}
-            ${featured?quickLink('random','随机练习','抽取 10 道题检验掌握情况','blue','shuffle'):''}
-            ${files.length?quickLink('library:course','配套资料下载',files.length+' 份讲义与试题','orange','download'):quickLink('guide','题型带练',methods.length+' 种题型的分步解法','blue','book')}
-          </div>
-        </section>
+const Dashboard = {
+  home({course,db,index,learning,button,done,bar}) {
+    const {modules,topics,activities}=course
+    const {points,types,questions}=topics[index]
+    const number=i=>String(i+1).padStart(2,'0')
+    const directory=modules.map(([name],i)=>
+      `<button data-do="topic:${i}" aria-pressed="${i===index}"><span>${number(i)}</span>${esc(name)}</button>`).join('')
+    const row=(action,label,cta)=>button(action,
+      `<span>${esc(label)}</span><i></i><span>${cta} →</span>`,'index-row')
+    const extras=Object.entries(activities||{}).map(([key,a])=>button(key,a.name||a.title,'utility',a.icon)).join('')
+    const current=types.find(t=>t.id===db.lastMethod && t.items.some(q=>!done(q))) ||
+      types.find(t=>t.items.some(q=>!done(q))) || types[0]
+    const completed=current?.items.filter(done).length
+    const focus=current && !learning ? `<section class="resume">
+      <div><small>${completed?'上次练到':'推荐练习'}</small><h2>${esc(current.title)}</h2>
+      <small>已完成 ${completed} / ${current.items.length} 题</small>${bar(completed,current.items.length)}</div>
+      ${button('drill:'+current.id,(completed===current.items.length?'重新':completed?'继续':'开始')+'练习 →','btn primary')}</section>`:''
+    const rows=learning ? points.map(l=>row('lesson:'+l.id,l.title,db.done.includes(l.id)?'回顾':'学习')) :
+      types.map(t=>row('drill:'+t.id,t.title,t.items.every(done)?'重新练习':t.items.some(done)?'继续练习':'开始练习'))
+    return `<div class="desk">
+      <aside><h2>专题目录</h2><div class="directory">${directory}</div>
+        <div class="row">${button('random','随机练习','utility','shuffle')}${button('practice','全部题库','utility','layers')}</div>
       </aside>
-    </div>`
+      <section class="chapter">
+        <small>专题 ${number(index)}　──</small><h1>${esc(modules[index][0])}</h1>
+        <div class="row links">
+          ${button(learning?'home':'learn',learning?'专题练习':'知识点','utility','book')}
+          ${button('topicGuide','题型带练','utility','layers')}
+          ${button('labs','互动演示','utility','play')}${extras}
+        </div>
+        ${focus}
+        <div class="line"><h2>${learning?'知识点':'按题型练习'}</h2>
+        ${learning?button('continue','继续学习 →','textbtn'):questions.length?button('practiceM:'+index,'专题题库 →','textbtn'):''}</div>
+        ${rows.join('')||'<p>此专题暂无练习题</p>'}
+      </section></div>`
   }
-  return {home,tabs}
-})()
+}

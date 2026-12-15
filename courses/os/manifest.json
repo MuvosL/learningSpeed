@@ -1,0 +1,24 @@
+{
+  "order": 10,
+  "files": [
+    "files.css",
+    "lessons.js",
+    "methods.js",
+    "questions/basics.js",
+    "questions/process.js",
+    "questions/scheduling.js",
+    "questions/synchronization.js",
+    "questions/memory.js",
+    "questions/virtual-memory.js",
+    "questions/replacement.js",
+    "questions/disk.js",
+    "labs/fundamentals.js",
+    "labs/processor.js",
+    "labs/memory.js",
+    "labs/storage.js",
+    "files.js",
+    "questions/files.js",
+    "labs/files.js",
+    "register.js"
+  ]
+}

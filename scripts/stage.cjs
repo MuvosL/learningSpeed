@@ -3,10 +3,11 @@ const fs = require('node:fs')
 const path = require('node:path')
 const { buildResources } = require('./resources.cjs')
 const root = path.resolve(__dirname, '..')
-const out = path.join(root, '_site')
+if(process.argv.includes('--preview')) fs.mkdirSync(path.join(root,'.qa'),{recursive:true})
+const out = process.argv.includes('--preview') ? fs.mkdtempSync(path.join(root,'.qa','preview-')) : path.join(root, '_site')
 const vendor = path.join(root, 'vendor')
 const read = name => fs.readFileSync(path.join(root, name), 'utf8')
-const assets = new Set(['index.html','images/mark.svg','images/study.svg','images/lab.png'])
+const assets = new Set(['index.html','images/mark.svg','images/lab.png'])
 
 for (const [,file] of read('index.html').matchAll(/<(?:script src|link rel="stylesheet" href)="([^"]+)"/g)){
   if (!/^(?:(?:animations|courses|content|ui)\/(?:[a-z0-9-]+\/)*)?[a-z0-9-]+\.(?:css|js)$/.test(file)){
@@ -24,7 +25,7 @@ fs.copyFileSync(path.join(root,'node_modules/sql.js/LICENSE'),path.join(vendor,'
 assets.add('vendor/sql-engine.js')
 assets.add('vendor/sql-license.txt')
 
-if (fs.existsSync(out)){
+if (!process.argv.includes('--preview') && fs.existsSync(out)){
   if (fs.lstatSync(out).isSymbolicLink() || fs.realpathSync(out) !== path.join(fs.realpathSync(root),'_site')){
     throw Error('Refusing to clean a linked output directory')
   }
@@ -36,4 +37,4 @@ for (const file of assets){
   fs.copyFileSync(path.join(root,file),destination)
 }
 const resources=buildResources(root,out)
-console.log('Staged',assets.size,'static assets and',resources.length,'downloads')
+console.log(out,'Staged',assets.size,'static assets and',resources.length,'downloads')
