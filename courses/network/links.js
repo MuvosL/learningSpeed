@@ -124,13 +124,13 @@
     area.dataset.learned=Object.keys(learned).join('')
     image.innerHTML=switchGraph(ports,learned,from,exits)
   })
-  register([1],'先学源地址，再查目的地址',['原图端口','解析假设'],v=>{
+  register([1],'先学源地址，再查目的地址',['路由器接 1','路由器接 5'],v=>{
     const ports=portMaps[v],learned={},events=[['D','A'],['A','B'],['C','D']]
     const rows=events.map(([a,b])=>[a+' → '+b,'—','—'])
     const view=(i=-1,from='',exits=[])=>switchGraph(ports,learned,from,exits)+table(['动作','学到的映射','转发端口'],rows,i)
     const frames=[frame('先核对端口号',view(),v?
-      '此处复现讲义解析另设的端口，A、B、C、D 分别接 1、2、3、4，路由器接 5。请与原图分开计算。':
-      '按第 7 页原图，路由器接 1，A、B、C、D 依次接 2、3、4、5。讲义解析另设了端口号，切换模式即可对照。')]
+      '改变接线后，A、B、C、D 分别接 1、2、3、4，路由器接 5。重新从空表开始学习。':
+      '路由器接 1，A、B、C、D 依次接 2、3、4、5。切换接线时注意入端口也会改变。')]
     events.forEach(([from,to],i)=>{
       const event=transmit(ports,learned,from,to)
       rows[i][1]=from+'→'+ports[from]
@@ -184,7 +184,7 @@
     ][v]))
   })
 
-  register([7],'把 B 通告的距离换成 A 的距离',['原题','变式 · 经 B 变远'],v=>{
+  register([7],'把 B 通告的距离换成 A 的距离',['常规更新','变式 · 经 B 变远'],v=>{
     const old=[[4,'A'],[6,'C'],null,[8,'B'],[9,'E'],[5,'F']]
     const report=[null,5,6,v?10:4,3,7]
     const rowText=pair=>pair?pair.join(' · '):'—'
@@ -253,7 +253,7 @@
       frame('H 发往公网',path(3,2)+header(local)+caption('H 的网关　192.168.0.1'),
         '出发时源 IP 是 H 自己的 192.168.0.3。网关地址只负责指向下一跳，不填入源地址栏。'),
       frame('先算 /30 的四个地址',path(-1,2)+block+caption('195.123.0.32/30'),
-        '按原题解析，把 195.123.0.34/30 视为 R1 的接口地址。每块有 4 个地址，34 所在的块从 32 开始。'),
+        '把 195.123.0.34/30 视为 R1 的接口地址。每块有 4 个地址，34 所在的块从 32 开始。'),
       frame('找出 R2 的外网地址',path(-1,2)+block+caption('R2 外网接口　'+outside),
         '去掉网络地址 .32 和广播地址 .35。R1 已占用 .34，留给 R2 的只有 .33。'),
       frame('R2 改写源 IP',path(2,1)+header(outside,true)+caption(`${local} → ${outside}`),
@@ -263,7 +263,7 @@
     ]
   })
 
-  register([9],'按字节编号，找第一个缺口',['原题 · 按序到达','变式 · 第二段先到'],v=>{
+  register([9],'按字节编号，找第一个缺口',['按序到达','变式 · 第二段先到'],v=>{
     const start=50,next=150,end=260
     const split=(next-start)/(end-start)*100
     function view(first,second,math){

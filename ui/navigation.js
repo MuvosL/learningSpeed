@@ -6,9 +6,9 @@ const Navigation = {
     if(view==='quiz')return logo+'<strong>'+course.name+'　/　练习</strong><div class="tools">'+theme+'</div>'
     const options=[...courses.values()].map(c=>
       `<option value="${c.id}" ${course===c?'selected':''}>${esc(c.name)}</option>`).join('')
-    const active=['home','practice'].includes(view)?'home':
+    const active=['home','practice','guide'].includes(view)?'home':
       ['wrong','library','progress','search'].includes(view)?view:'learn'
-    const links=[['home','练习'],['learn','学习'],['wrong','错题本']].map(([id,label])=>
+    const links=[['learn','学习'],['home','题库'],['wrong','错题本']].map(([id,label])=>
       `<button data-do="${id}" ${id===active?'class="active" aria-current="page"':''}>${label}</button>`).join('')
     return `<div class="identity">${logo}<select aria-label="切换学科" id="subject">${options}</select></div>
       <nav aria-label="主导航">${links}</nav>

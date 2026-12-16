@@ -9,7 +9,7 @@
       strip(i?[[7,'已用 7 KB','violet'],[size-7,i===2?(size-7)+'K':'','amber']]:v?[[4,'页 1','mint'],[4,'页 2','mint']]:[[10,'分区 10 KB','mint']],size),
       [v?'每页 4 KB，7 KB 向上取整，需要两页。':'预先划出的 10 KB 分区整块交给作业。','黄色部分也归作业占有，其他作业无法使用。',`实际分配 ${size} KB，内部浪费 ${size} − 7 = ${size-7} KB。`][i]))
   })
-  register([11],'分区 20 · 逐次切分空闲块',['FF','BF','WF','NF'],v=>{
+  register([11],'逐次切分空闲块',['FF','BF','WF','NF'],v=>{
     const initial=[32,10,5,218,96],sizes=initial.slice(),start=[100,150,200,220,530]
     const frames=[]
     let cursor=0

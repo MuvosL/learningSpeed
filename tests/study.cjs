@@ -143,7 +143,9 @@ function checkMethods() {
     act('drill:'+m.id)
     assert.ok(session.a.every(q=>q.method===m.id))
     assert.ok(root.innerHTML.includes('解题提示'))
+    const lastRead=db.last
     act('ref')
+    assert.equal(db.last,lastRead)
     assert.equal(lid,m.lesson)
     act('resume')
     act('exit')
@@ -154,10 +156,8 @@ function completeLessons() {
   for(const l of lessons) {
     act('lesson:'+l.id)
     assert.ok(root.innerHTML.includes('这类题怎么做'))
-    if(course.reading){
-      assert.ok(course.reading[l.m] && root.innerHTML.includes(course.reading[l.m]),l.title)
-      assert.ok(resourceFiles.some(f=>f.subject===course.name && root.innerHTML.includes('download="'+f.name+'"')),l.title)
-    }
+    assert.ok(root.innerHTML.includes(plan.leads[l.id]))
+    assert.doesNotMatch(root.innerHTML,/data-do="(drill:|related|quick|library)|download=|原卷|原题|第[一二三四五六七八九十 0-9]+题|模拟 [AB] 卷|讲义|课件|截图|(?:填空|分区|调度|虚存|选择) \d+ ·|(?:填空|分区|调度|虚存|选择) \d+，/)
     act('related')
     assert.deepEqual(session.a,qs(l.id))
     for(const q of session.a) {
@@ -343,6 +343,8 @@ run(function reloadNetwork() {
 })
 run(function security(){
   act('subject:security')
+  assert.equal(code(),'IS1.|3')
+  restore('IS1.|0',true)
   assert.equal(code(),'IS1.|0')
   validateContent()
   assert.equal(bank.length,69)
@@ -372,6 +374,7 @@ run(()=>{
       act('topic:'+i)
       assert.equal(topicIndex(),i)
       act('learn')
+      act('topic:'+i)
       assert.ok(root.innerHTML.includes('data-do="lesson:'+t.points[0].id+'"'))
       act('topicGuide')
       assert.equal(guideModule,i)
@@ -399,7 +402,7 @@ run(()=>{
   assert.equal(view,'landing')
   assert.equal(route(),'#/')
   for(const id of courses.keys()){
-    assert.ok(root.innerHTML.includes('href="#/'+id+'/home"'))
+    assert.ok(root.innerHTML.includes('href="#/'+id+'/learn"'))
     window.location={hash:'#/'+id+'/home'}
     loadRoute()
     assert.equal(course.id,id)
@@ -412,4 +415,37 @@ run(()=>{
   assert.equal(view,'read')
   assert.equal(lid,2)
   console.log('Landing page, course links and lesson deep links passed')
+})
+
+run(()=>{
+  for(const [id,c] of courses){
+    act('subject:'+id)
+    db.done=[]
+    db.last=plan.path[0].id
+    db.started=false
+    delete db.chapter
+    assert.equal(plan.path.length,c.lessons.length)
+    assert.equal(new Set(plan.path).size,c.lessons.length)
+    assert.equal(plan.leads.length,c.lessons.length)
+    act('learn')
+    assert.equal(topicIndex(),id==='security'?1:0)
+    act('continue')
+    for(const l of plan.path){
+      assert.equal(view,'read')
+      assert.equal(lid,l.id)
+      act('advance')
+      assert.ok(db.done.includes(l.id))
+      if(view==='read'){
+        act('learn')
+        act('continue')
+      }
+    }
+    assert.equal(view,'practice')
+    db.done.shift()
+    act('lesson:'+plan.path.at(-1).id)
+    act('advance')
+    assert.equal(lid,plan.path[0].id)
+    assert.equal(view,'read')
+  }
+  console.log('Sequential learning, resume and skipped lessons passed')
 })

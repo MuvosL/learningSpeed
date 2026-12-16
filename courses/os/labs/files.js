@@ -1,7 +1,7 @@
 const DiskQuiz=(()=>{
  const {register,frame,stat,chips}=Lab
  const input=[88,58,93,18,90,160,110,48,146]
- const names=['截图 SCAN / LOOK','FCFS','SSTF','SCAN 到 199']
+ const names=['LOOK 折返','FCFS','SSTF','SCAN 到 199']
  function path(mode){
    if(mode===1)return input.slice()
    if(mode===2){

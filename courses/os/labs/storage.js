@@ -20,7 +20,7 @@ function simulate(a,s){
 }
 ;(() => {
   const {register,frame,action,stat,chips}=Lab
-  register([16],'选择 5 · 看哪一列决定淘汰？',['NRU','FIFO','LRU'],v=>{
+  register([16],'看哪一列决定淘汰？',['NRU','FIFO','LRU'],v=>{
     const data=[[0,126,279,'00'],[1,230,260,'10'],[2,120,272,'11'],[3,160,280,'11']]
     const column=[3,1,2][v],headers=['页号','装入','上次引用','R / M']
     const rule=['按 00、01、10、11 的顺序选首个非空类。','比较装入时间，数值越小表示进来越早。','比较最近访问时间，数值越小表示越久未用。'][v]
@@ -70,7 +70,7 @@ function simulate(a,s){
       <circle cx="80" cy="80" r="18" fill="var(--paper)" stroke="var(--line)"/>
       <path d="M70 -4 L90 -4 L80 15Z" fill="var(--ink)"/></svg>`
   }
-  register([20],'一次磁盘访问的耗时',['6000 转/分','7200 转/分','截图 · 4 块'],v=>{
+  register([20],'一次磁盘访问的耗时',['6000 转/分','7200 转/分','连续读 4 块'],v=>{
     if(v===2)return [0,1].map(i=>frame(i?'传输一个块':'一圈四块',platter('ABCD',i,0),i?'10 ÷ 4 = 2.5 ms。只算传输，不加寻道和旋转等待。':'磁头已经对准 A。一整圈 10 ms，四块等大。'))
     const period=60000/[6000,7200][v]
     const times=[0,4,4+period/2,4+period*.6]
@@ -79,7 +79,7 @@ function simulate(a,s){
       stat([['每圈时间',+period.toFixed(3)+' ms'],['累计用时',+times[i].toFixed(3)+' ms']]),
       ['每圈 20 块，随机起点。每圈毫秒数等于 60000 除以每分钟转数。','先花 4 ms 移动到目标磁道。','随机起点平均等待半圈，增加 '+(period/2).toFixed(3)+' ms。','传输 2/20 圈，再加 '+(period/10).toFixed(3)+' ms。'][i]))
   })
-  register([21],'旋转磁盘 · 顺排与交叉存放',['ABCD','ACBD','ABCDE','ADBEC','截图 · 顺排','截图 · 优化'],v=>{
+  register([21],'旋转磁盘 · 顺排与交叉存放',['ABCD','ACBD','ABCDE','ADBEC','六块顺排','六块优化'],v=>{
     if(v>=4){
       const order=v===4?'012345':'024135'
       let tick=0,wait=0

@@ -47,7 +47,7 @@ const SubnetLab=(()=>{
     return `<button type="button" class="back" data-do="home">${icon('back')}计算机网络</button>
       <section class="panel cn-subnet">
         <div class="line responsive"><h1>子网实验室</h1><button class="textbtn" data-do="lesson:${presets[selected][3]}">${icon('play')} 回看${presets[selected][0]}动画</button></div>
-        <p class="muted">选取原卷里的地址，拖动前缀，观察哪几位被保留。这里按普通 IPv4 子网计算，范围为 /0 到 /30。</p>
+        <p class="muted">选取示例地址，拖动前缀，观察哪几位被保留。这里按普通 IPv4 子网计算，范围为 /0 到 /30。</p>
         <div class="row cn-presets">${presets.map(([name],i)=>`<button class="btn" data-do="subnet:${i}" aria-pressed="${i===selected}">${name}</button>`).join('')}</div>
         <div class="cn-controls">
           <label>IPv4 地址<input id="cnIp" value="${esc(ip)}" maxlength="24" autocomplete="off" spellcheck="false"></label>

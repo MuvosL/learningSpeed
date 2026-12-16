@@ -1,5 +1,5 @@
 {
-  const examples = ['填空 1 · 空页框','虚存 15 · 预装三页','自测 E3 · 空页框']
+  const examples = ['序列一 · 空页框','序列二 · 预装三页','序列三 · 空页框']
   registerCourse({
     ...osCourse,
     id:'os', prefix:'OS1', name:'操作系统', title:'操作系统原理', icon:'cpu',

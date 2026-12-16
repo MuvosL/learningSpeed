@@ -17,7 +17,7 @@ const databaseCourse = {
         '在两个实体之间用菱形写下动词，如「选修」。每次选修才会产生的成绩连到这个菱形。',
         '固定一名学生，问最多能选几门课。再固定一门课，问最多有几名学生。两个方向都允许多个，就是多对多。'
       ],
-      example: 'E1 中，一名教员可教多门课，每门课只由一名教员讲授。从教员到课程为 1∶n，反过来从课程到教员为 n∶1。'
+      example: '一名教员可教多门课，每门课只由一名教员讲授。从教员到课程为 1∶n，反过来从课程到教员为 n∶1。'
     },
     {
       m: 0, id: 1, title: '把 E-R 图转成关系模式',
@@ -27,7 +27,7 @@ const databaseCourse = {
         '一对多时，把一端的主码和联系属性放到多端。一对一时，可在一方加入引用另一方的外码并保证它唯一。',
         '多对多时单独建联系表，写入两端的码和联系属性。若同一对实体可重复发生联系，还得补上能区分每一次的标识。'
       ],
-      example: '库存综合题中，仓库号不能区分同仓的不同零件，零件号也不能区分不同仓库。每对只记一条当前库存，就用（仓库号，零件号）作主码。'
+      example: '仓库号不能区分同仓的不同零件，零件号也不能区分不同仓库。每对只记一条当前库存，就用（仓库号，零件号）作主码。'
     },
     {
       m: 1, id: 2, title: '用选择、投影和连接写查询',
@@ -37,7 +37,7 @@ const databaseCourse = {
         '自然连接要求全部同名列一一相等，结果中每对同名列只保留一列。若同名列含义不同，先重命名或明确写连接条件。',
         '从内向外读表达式。留足筛选和连接需要的列，最后投影。经典关系代数按集合计算，重复元组只留一个。'
       ],
-      example: "B2 要求年龄至少 20 岁的学生姓名。在学生表 S 上先选行再取列，写作 π姓名(σ年龄≥20(S))。若两名符合条件的学生同名，投影后只出现一次。"
+      example: "要求年龄至少 20 岁的学生姓名。在学生表 S 上先选行再取列，写作 π姓名(σ年龄≥20(S))。若两名符合条件的学生同名，投影后只出现一次。"
     },
     {
       m: 1, id: 3, title: '用交、差、除法表达集合条件',
@@ -57,7 +57,7 @@ const databaseCourse = {
         'LIKE 中 % 代替任意多个字符，包括零个。_ 代替恰好一个字符。判断空值用 IS NULL 或 IS NOT NULL。',
         '插入用 INSERT INTO 表名 (列名) VALUES (值)。修改用 UPDATE 表名 SET 列名 = 新值，删除行用 DELETE FROM 表名。后两者省略 WHERE 会作用于全表。'
       ],
-      example: "S1 要按年龄列出姓张的人。SELECT name, age FROM student WHERE name LIKE '张%' ORDER BY age ASC, id ASC。先匹配姓氏，年龄相同再按编号排。"
+      example: "按年龄列出姓张的人。SELECT name, age FROM student WHERE name LIKE '张%' ORDER BY age ASC, id ASC。先匹配姓氏，年龄相同再按编号排。"
     },
     {
       m: 2, id: 5, title: '建表、约束、授权与视图',
@@ -67,7 +67,7 @@ const databaseCourse = {
         'GRANT 把指定对象的权限授给用户。只有题目要求允许转授时，才加 WITH GRANT OPTION。',
         'CREATE VIEW 视图名 AS 查询语句，给查询结果取一个能重复使用的名字。普通视图保存查询定义，可更新性取决于定义和数据库系统。'
       ],
-      example: 'S2 中，Student 和 Course 各有一个主码。SC 用学号和课程号共同作主码，两列还各自引用一张表。相同学号可选不同课程。'
+      example: 'Student 和 Course 各有一个主码。SC 用学号和课程号共同作主码，两列还各自引用一张表。相同学号可选不同课程。'
     },
     {
       m: 2, id: 6, title: '多表连接、分组与聚合',
@@ -97,7 +97,7 @@ const databaseCourse = {
         '闭包覆盖全集就是超码。再逐个尝试删掉一个属性，任何一个都删不掉才是候选码。这里看能否再删，与其他候选码的长度无关。',
         '找全部候选码时，先取从未出现在依赖右部的必选属性。若闭包还不全，逐步补选其他属性，跳过已知候选码的超集。'
       ],
-      example: 'F5 中有 A→C、C→A、B→AC、D→AC。B 和 D 都推不出来，必须带上。BD 又能推出 AC，所以唯一候选码为 BD。'
+      example: '关系 R(A,B,C,D) 有 A→C、C→A、B→AC、D→AC。B 和 D 都推不出来，必须带上。BD 又能推出 AC，所以唯一候选码为 BD。'
     },
     {
       m: 3, id: 9, title: '化简最小函数依赖集',
@@ -107,7 +107,7 @@ const databaseCourse = {
         '精简左部。检验 AB→C 中的 A 是否多余，在当前完整依赖集下求 B⁺。若含 C，便能把这条改成 B→C。',
         '排除冗余。暂时移除 X→Y，再算 X⁺。仍能推出 Y 才能删去它。每次只改一处，用最新集合复查，最后验证新旧集合能互相推出。'
       ],
-      example: 'F7 中 C→B、B→E、E→F 构成一条推导链。仅靠 C 已能推出 E、F，拆开 AC→EF 后的 AC→E 和 AC→F 都能由这条链得到。'
+      example: ' C→B、B→E、E→F 构成一条推导链。仅靠 C 已能推出 E、F，拆开 AC→EF 后的 AC→E 和 AC→F 都能由这条链得到。'
     },
     {
       m: 4, id: 10, title: '判断最高范式',
@@ -127,28 +127,28 @@ const databaseCourse = {
         '只考虑函数依赖时，判断一次二元分解是否无损，取两表公共属性的闭包，看它是否包含任一张子表的全部属性。逐步拆分就逐步验算。',
         '在各子表中重新找码、判断范式。再单独检查依赖保持性，看各表内的依赖合起来能否推出原来的所有依赖。'
       ],
-      example: 'N3 中，队员编号决定球队名，球队名决定队长名。把队员资料拆为队员（队员编号，球队名）和球队（球队名，队长名）。公共列球队名决定整张球队表，连接无损。'
+      example: '队员编号决定球队名，球队名决定队长名。把队员资料拆为队员（队员编号，球队名）和球队（球队名，队长名）。公共列球队名决定整张球队表，连接无损。'
     }
   ],
   methods: [
     {
       id: 'er-card', lesson: 0, title: '看清联系的方向', cue: '问「从甲到乙」是一对多还是多对一',
       steps: ['按题目顺序写甲、乙。固定一个甲，数最多能关联几个乙，把数标在乙旁。', '换方向再问一次，把数标在甲旁。最后从甲读到乙。'],
-      example: 'E5 中，一名主管医生可负责多名病人，一名病人只有一名主管医生。从病人到医生怎样读？',
+      example: '一名主管医生可负责多名病人，一名病人只有一名主管医生。从病人到医生怎样读？',
       solution: '一个病人只对应一名主管医生，医生旁标 1。一名医生能对应多名病人，病人旁标 n。按题目方向读作 n∶1。',
       check: '「可以没有」描述最少有几个。判断一对多时，要问最多有几个。'
     },
     {
       id: 'er-property', lesson: 0, title: '给属性找归属', cue: '联系带有日期、金额、成绩、聘期等信息',
       steps: ['先固定一个实体，看换一个关联对象时属性值能否改变。', '若属性描述一次具体行为，连到对应的联系上。若行为可重复，还要想办法区分每次记录。'],
-      example: 'E2 中，一位顾客可以去多家商店购物。消费金额和日期画在哪里？',
+      example: '一位顾客可以去多家商店购物。消费金额和日期画在哪里？',
       solution: '同一顾客换一家店，金额可能不同。同一家店换一个顾客，金额也可能不同。金额和日期随每次购物产生，都连到「购物」菱形。',
       check: '同一个人同一天在同一家店买两次，关系表中可用交易号区分。'
     },
     {
       id: 'er-map', lesson: 1, title: '由联系类型确定外码和主码', cue: '给业务描述或 E-R 图，要求写出关系模式',
       steps: ['先列实体表，标出各自主码。', '一对多在多端加外码。多对多建新表，写入两端主码和联系属性。', '尝试再存一条合法记录。若与前一条主码冲突，找出遗漏的区分条件。'],
-      example: 'E4 中，每辆车只归一个车队，多名司机可用同一辆车。一名司机同一天对同一辆车只记一次里程。',
+      example: '每辆车只归一个车队，多名司机可用同一辆车。一名司机同一天对同一辆车只记一次里程。',
       table: [['表', '主要列', '主码'], ['车辆', '牌照号、车队号', '牌照号'], ['使用', '司机编号、牌照号、日期、公里数', '司机编号、牌照号、日期']],
       solution: '车辆表用车队号引用车队。司机和车辆为多对多，使用表分别引用司机和车辆。隔天还能用同一辆车，故主码要加日期。',
       check: '若同一天内也要分次登记，用行车流水号区分。'
@@ -156,21 +156,21 @@ const databaseCourse = {
     {
       id: 'ra-plan', lesson: 2, title: '把查询译成关系代数', cue: '求某条件下的姓名、课程名，或把 SQL 改写为 σ、π、⋈',
       steps: ['列出目标列、筛选列、连接列。先从能独立判断条件的表中筛选。', '按共有的键连接，补齐结果列。最后投影，只保留题目要的列。'],
-      example: 'B4 给 S(学号, 姓名) 和 SC(学号, 课程号, 成绩)，求选 C1 且成绩为 A 的学生姓名。',
+      example: '已知 S(学号, 姓名) 和 SC(学号, 课程号, 成绩)，求选 C1 且成绩为 A 的学生姓名。',
       solution: "先求 T = σ课程号='C1' 且 成绩='A'(SC)。T 保留了学号，可按学号和 S 自然连接。答案为 π姓名(S ⋈ T)。",
       check: '若先把 S 投影到姓名，学号就丢了，后续无法靠学号配对。'
     },
     {
       id: 'ra-sets', lesson: 3, title: '用交集找同时满足者，用差集找缺席者', cue: '题干出现「既……又……」「没有」「未选」',
       steps: ['分别求每个条件下的学号集合。', '同时满足就取交。求没选某课的人，用全体学生学号减去选过该课的学号。'],
-      example: 'A3、A4 中，学生学号 U={1,2,3,4}，选 C2 的 X₂={1,2}，选 C3 的 X₃={2,3}。',
+      example: '学生学号 U={1,2,3,4}，选 C2 的 X₂={1,2}，选 C3 的 X₃={2,3}。',
       solution: '没选 C2 的是 U − X₂ = {3,4}。两门都选的是 X₂ ∩ X₃ = {2}。只选 C3 的 3 和一门没选的 4 都符合第一个条件。',
       check: '用「选了其他课」代替「没选 C2」会误收 2，漏掉 4。'
     },
     {
       id: 'ra-divide', lesson: 3, title: '列出除数，检查是否覆盖全部', cue: '要求选完所有课程，或至少选完某人所选的每一门课',
       steps: ['先把被除数投影到「谁、什么」两列。', '取目标对象集合做除数，逐人核对是否包含目标的每一项。'],
-      example: 'A6 求至少选了 98002 所选全部课程的学生学号，已知 98002 选过课。',
+      example: '求至少选了 98002 所选全部课程的学生学号，已知 98002 选过课。',
       solution: "T = π学号,课程号(选课)，K = π课程号(σ学号='98002'(选课))。T ÷ K 只剩学号列，也包括 98002 本人。",
       check: '若 K 可能为空，从全体学号 U 中扣除缺课者，写作 U − π学号((U × K) − T)。K 为空时无人缺课。'
     },
@@ -184,56 +184,56 @@ const databaseCourse = {
     {
       id: 'sql-edit', lesson: 4, title: '确定增删改的目标范围', cue: '插入一行、修改指定对象、全员加一或删除关联记录',
       steps: ['区分追加新行、改已有行和删除整行，分别选 INSERT、UPDATE、DELETE。', '单行操作按唯一编号定位。涉及外码时检查引用方向和级联规则。'],
-      example: 'S1 中陈晓的 id 为 4，要把年龄改为 45。S3 又要求学生表所有人的年龄都加 1。',
-      solution: '第一问写 UPDATE student SET age = 45 WHERE id = 4。第二问的年龄列是 SA，写 UPDATE Student SET SA = SA + 1。',
+      example: '学生表 student(id, name, age) 中，陈晓的 id 为 4。比较两种更新操作，分别把陈晓的年龄改为 45 和给所有人加一岁。',
+      solution: '只改陈晓要限定行，写 UPDATE student SET age = 45 WHERE id = 4。全表更新无需筛选，写 UPDATE student SET age = age + 1。',
       check: '核对表结构和行数。第二问给所有学生加一岁，刻意省略 WHERE。'
     },
     {
       id: 'sql-ddl', lesson: 5, title: '写联合主码与外码约束', cue: '定义选课、库存等多对多联系表',
       steps: ['先建被引用的实体表。为联系表列出两端标识，类型与被引用列相匹配。', '把联合主码写在同一个 PRIMARY KEY 里，两条外码分别写 REFERENCES。'],
-      example: '综合题中，Warehouse(wno)、Material(mno) 均以 CHAR(6) 编号。每对仓库与零件只存一条当前库存。',
+      example: 'Warehouse(wno)、Material(mno) 均以 CHAR(6) 编号。每对仓库与零件只存一条当前库存。',
       solution: 'CREATE TABLE Storage (wno CHAR(6), mno CHAR(6), storenumber INT, PRIMARY KEY (wno, mno), FOREIGN KEY (wno) REFERENCES Warehouse(wno), FOREIGN KEY (mno) REFERENCES Material(mno))',
       check: '同仓存两种零件应允许，同仓同零件再插一条应拒绝。'
     },
     {
       id: 'sql-access', lesson: 5, title: '从查询建立视图并按需授权', cue: '要求保存查询定义、授予操作权限或允许转授',
       steps: ['建视图时先写出完整 SELECT，再加 CREATE VIEW 视图名 AS。', '授权写 GRANT 权限 ON 对象 TO 用户。仅在需要时加上允许转授的子句。'],
-      example: 'S8 中，社团表的负责人列存学号。建立社团负责人视图，并允许李平把社团表的插入、删除权限转授他人。',
+      example: '已知社团(编号, 名称, 负责人) 和学生(学号, 姓名, 性别)，负责人列存学号。建立社团负责人视图，并允许李平把社团表的插入、删除权限转授他人。',
       solution: 'CREATE VIEW 社团负责人 AS SELECT t.编号, t.名称, s.学号, s.姓名, s.性别 FROM 社团 t JOIN 学生 s ON t.负责人 = s.学号。另写 GRANT INSERT, DELETE ON 社团 TO 李平 WITH GRANT OPTION。',
       check: '确认授权对象是题目指定的社团表。只要求使用权限时不加转授子句。'
     },
     {
       id: 'sql-join', lesson: 6, title: '从输出列倒推要连接的表', cue: '已知课程名查学生，或要保留没有匹配项的对象',
       steps: ['找出存放筛选条件和输出列的表，再找关联它们的表。', '沿外码写 ON。题目要求列出所有左侧对象时，用 LEFT JOIN，并注意右表的筛选条件可能排除补空行。'],
-      example: '综合题中，按原题拼写找出「镙丝」的零件号、仓库号与库存量。',
+      example: '零件表 Material(mno, mname) 和库存表 Storage(mno, wno, storenumber) 通过零件号关联。找出「镙丝」的零件号、仓库号与库存量。',
       solution: "SELECT m.mno, s.wno, s.storenumber FROM Material m JOIN Storage s ON m.mno = s.mno WHERE m.mname = '镙丝'。仓库号已在库存表中，无需再查仓库表。",
       check: '若改问仓库名，才需按 wno 连接 Warehouse。匹配字符串要与数据一致。'
     },
     {
       id: 'sql-group', lesson: 6, title: '按组统计与筛选', cue: '每人、每个社团、超过几门、平均分、去重计数',
       steps: ['以一行结果代表的对象为分组依据。若先限制明细行，写 WHERE。', '按题意选择计行、计非空值或去重计数。对统计值的限制写在 HAVING。'],
-      example: 'S5 中，SC(sno, cno, g) 记录选课成绩。求选课数超过三门的学生学号、课程数和平均成绩。',
+      example: 'SC(sno, cno, g) 记录选课成绩。求选课数超过三门的学生学号、课程数和平均成绩。',
       solution: 'SELECT sno, COUNT(DISTINCT cno), AVG(g) FROM SC GROUP BY sno HAVING COUNT(DISTINCT cno) > 3。先按学号分组，数不同课程，再剔除不够四门的组。',
       check: 'AVG(g) 对非空成绩求平均。若每门课能重修多次，还要明确用哪一次成绩。'
     },
     {
       id: 'sql-pair', lesson: 7, title: '筛指定两门，再数不同课程号', cue: '至少选 C02 和 C06，或至少卖 P1、P2 两种商品',
       steps: ['用 IN 留下指定两类记录，按学号或商店号分组。', '用 HAVING 检查不同目标编号的数量。允许多选时，其余记录无需参与统计。'],
-      example: 'S4 的 elective(sno, cno, grade) 中，找出同时选 C02 和 C06 的学号。',
+      example: 'elective(sno, cno, grade) 中，找出同时选 C02 和 C06 的学号。',
       solution: "SELECT sno FROM elective WHERE cno IN ('C02','C06') GROUP BY sno HAVING COUNT(DISTINCT cno) = 2",
       check: '只写 IN 会把只选一门的人也算进去。同一行的 cno 又不可能同时等于两个不同值。'
     },
     {
       id: 'sql-all', lesson: 7, title: '用 NOT EXISTS 排除反例', cue: '未选某门、选完全部、每个学生都选、所有商品都有卖',
       steps: ['先定最外层要返回的对象。对「未选某门」，排除存在匹配选课记录的学生。', '对「全部」，再加一层遍历目标集合。找到一次缺失就排除外层对象。'],
-      example: 'S4 中，求选完课程表中每门课的学生姓名。',
+      example: '已知 student(sno, sname)、course(cno) 和 elective(sno, cno)，求选完课程表中每门课的学生姓名。',
       solution: 'SELECT s.sname FROM student s WHERE NOT EXISTS (SELECT 1 FROM course c WHERE NOT EXISTS (SELECT 1 FROM elective e WHERE e.sno = s.sno AND e.cno = c.cno))',
       check: '最内层同时关联学生和课程。换成 S7「所有学生都选的课」时，外层枚举课程，中层枚举学生。'
     },
     {
       id: 'fd-closure', lesson: 8, title: '逐轮扩充属性闭包', cue: '要求 X⁺，或判断某条函数依赖是否成立',
       steps: ['把 X 本身写入集合。圈出左部完全包含在集合中的依赖，把右部加进去。', '用新增属性重新检查跳过的依赖。整轮没有新增才停。'],
-      example: 'F3 给出 A→D、AB→E、BG→E、CD→G、E→C。求 (AE)⁺。',
+      example: '给出 A→D、AB→E、BG→E、CD→G、E→C。求 (AE)⁺。',
       table: [['起点', '能用的依赖', '扩充后'], ['AE', 'A→D，E→C', 'ACDE'], ['ACDE', 'CD→G', 'ACDEG']],
       solution: '第一轮得到 D、C，回头再看 CD→G，左边已齐，加入 G。所有规则都无法产生 B，闭包为 ACDEG。',
       check: '若只扫一遍，容易在 C 还没出现时跳过 CD→G，漏掉 G。'
@@ -241,28 +241,28 @@ const databaseCourse = {
     {
       id: 'fd-keys', lesson: 8, title: '从必选属性枚举候选码', cue: '问全部候选码、候选码个数或主属性',
       steps: ['用全集减去所有右部出现的属性，得到每个候选码都要包含的属性。', '若闭包不全，按增加属性的个数从少到多尝试。每发现一个候选码，跳过包含它的更大集合。'],
-      example: 'F4 的全集是 ABCDEFG，依赖为 AB→C、CD→E、E→A、A→G。',
+      example: '属性全集是 ABCDEFG，依赖为 AB→C、CD→E、E→A、A→G。',
       solution: 'B、D、F 必选，(BDF)⁺ 仍是 BDF。补 A 可得 C、E、G。补 C 可得 E、A、G。补 E 可得 A、C、G。故全部候选码为 ABDF、BCDF、BDEF。',
       check: 'F 没写在任何依赖中，仍在全集里。G 只出现在右部，补 G 无法继续推导。'
     },
     {
       id: 'fd-min', lesson: 9, title: '拆右部、缩左部、删冗余', cue: '求最小依赖集或判断某个属性能否去掉',
       steps: ['把多属性右部拆成多条依赖。', '尝试缩短左部时保留原规则，计算剩余属性的闭包。', '尝试删除整条时先移除该规则，再求左部闭包。每次改动后重新检查。'],
-      example: 'F6 给 C→A、CG→D、CG→B、CE→A、ACD→B。求一个最小依赖集。',
+      example: '已知 C→A、CG→D、CG→B、CE→A、ACD→B。求一个最小依赖集。',
       solution: 'C 已能推出 A，可删 CE→A。由 CD 能补齐 A，再用 ACD→B，因此缩成 CD→B。由 CG 可得 D，再由 CD 得 B，故可删 CG→B。剩下 C→A、CG→D、CD→B。',
       check: '若验证 CG→B 冗余时仍用它本身推导 B，任何规则都会被误判为可删。'
     },
     {
       id: 'nf-level', lesson: 10, title: '定位第一条违反范式的依赖', cue: '问最高属于 1NF、2NF、3NF 还是 BCNF',
       steps: ['在满足 1NF 的前提下列出全部候选码，标出主属性。', '若有非主属性部分依赖于候选码，停在 1NF。否则检查非平凡依赖。', '左部不是超码且右部非主，停在 2NF。只剩左部不是超码、右部为主属性的违规项，则停在 3NF。全部左部都是超码，达到 BCNF。'],
-      example: 'N1 给 R(A,B,C,D)，依赖为 B→D、D→B、AB→C。最高达到哪一级？',
+      example: '已知 R(A,B,C,D)，依赖为 B→D、D→B、AB→C。最高达到哪一级？',
       solution: 'A 必选，配 B 或 D 均能推出全集。候选码 AB、AD 使 A、B、D 都是主属性。C 完全依赖于码，B→D 与 D→B 的右部为主属性，故满足 3NF。B⁺ 只有 BD，B→D 违反 BCNF。',
       check: '只找出 AB 一个候选码会把 D 误作非主属性，从而误判部分依赖。'
     },
     {
       id: 'nf-split', lesson: 11, title: '分步消除部分依赖和传递依赖', cue: '要求写出每一级分解结果并解释原因',
       steps: ['先找出只依赖于组合码一部分的非主属性，将它们与决定因素一起提出。', '在新表中重算候选码。若还有非主属性经其他非码属性传递依赖于码，再拆一次。', '逐表验证左部是否为超码，判断能否达到 BCNF。'],
-      example: '模拟卷设计题 2 给 R(A,B,C,D,E)，依赖为 ABC→DE、BC→D、D→E。',
+      example: '已知 R(A,B,C,D,E)，依赖为 ABC→DE、BC→D、D→E。',
       solution: '唯一候选码 ABC。BC 能推出 D、E，先分成 ABC 和 BCDE，消除部分依赖。BCDE 中还有 BC→D→E，再分为 BCD 和 DE。最终 ABC 无非平凡依赖，BCD、DE 的决定因素分别为码 BC、D，均达 BCNF。',
       check: '两次分解都保留了连接列。第一次公共列 BC 决定 BCDE，第二次公共列 D 决定 DE。'
     },

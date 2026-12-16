@@ -59,3 +59,10 @@ h1,h2,.quiz h3{font-family:var(--serif)}
   .resume .btn{white-space:nowrap;padding:9px}
   .index-row{gap:6px}
 }
+
+.reading-end{border-top:1px solid var(--line);margin-top:32px;padding-top:20px;color:var(--v);text-align:right}
+.reading-end .actions{margin-top:12px}
+@media(max-width:740px){
+  .reading-end{text-align:left}
+  .reading-end .primary{width:100%}
+}

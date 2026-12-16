@@ -1,7 +1,7 @@
 (() => {
 const $=s=>document.querySelector(s), root=$('main')
 let local=true, view='home', dark=false
-let course, modules, lessons, bank, methods, byMethod, db
+let plan, course, modules, lessons, bank, methods, byMethod, db
 let listPage=0, lid=0, filterM=-1, filterL=-1, statusFilter=0, wrongFilter=0
 let session=null, seq=0, labMode, term=''
 const progressByCourse=new Map()
@@ -21,11 +21,12 @@ function save(){
 function activate(id) {
   course=courses.get(id)
   ;({modules,lessons,bank,methods,byMethod}=course)
+  plan=studyPlan(course)
   Lab.use(course)
   if(!progressByCourse.has(id)){
     let data
     try{data=JSON.parse(localStorage.getItem(course.key))}catch{local=false}
-    if(!data || !Array.isArray(data.done) || !data.r || !lessons[data.last])data={done:[],r:{},last:0}
+    if(!data || !Array.isArray(data.done) || !data.r || !lessons[data.last])data={done:[],r:{},last:plan.path[0].id}
     progressByCourse.set(id,data)
   }
   db=progressByCourse.get(id)
@@ -43,7 +44,7 @@ const button=(action,label,css='btn',ico='')=>`<button type="button" class="${cs
 const badge=m=>`<span class="badge ${modules[m][2]}">${icon(modules[m][3])}</span>`
 function switcher(labels,active,cmd){return '<div class="segment">'+labels.map((s,i)=>button(cmd+':'+i,s,i===active?'chosen':'')).join('')+'</div>'}
 const navigation=[
-  ['landing','选课'],['home','练习'],['learn','学习'],['guide','题型带练'],['practice','专项练习'],
+  ['landing','选课'],['home','题库'],['learn','学习'],['guide','题型带练'],['practice','专项练习'],
   ['library','题库下载'],['wrong','错题本'],['progress','学习进度']
 ]
 function header(){
@@ -73,17 +74,17 @@ function worked(m) {
     <p class="checkline"><strong>检查</strong> ${esc(m.check)}</p>`
 }
 function methodCard(m, context, expanded=false) {
-  const size = practiceSet(m).length
+  const size = context==='guide'?practiceSet(m).length:0
   const fromQuiz = context === 'quiz'
   const inGuide = context === 'guide'
   return `<details class="method" data-method="${m.id}" ${expanded?'open':''}>
     <summary><span>${!fromQuiz?'':('<small>解题提示</small>')}${esc(m.title)}
     ${inGuide?'<small>'+esc(m.cue)+'</small>':''}</span>
-    ${fromQuiz?'':'<small>'+size+' 题</small>'}</summary>
-    <div class="methodbody">${hint(m)}
+    ${!inGuide?'':'<small>'+size+' 题</small>'}</summary>
+    <div class="methodbody">${context==='lesson'&&m.cue===m.example?'':hint(m)}
     ${fromQuiz ? '<small>提交后可查看完整例题与易错点。</small>' : worked(m)}
-    ${fromQuiz?'':`<div class="row">
-      ${inGuide?button('fromGuide:'+m.id,'查看知识点','textbtn','book'):''}
+    ${!inGuide?'':`<div class="row">
+      ${button('fromGuide:'+m.id,'查看知识点','textbtn','book')}
       ${session?.ref?'':primary('drill:'+m.id,'练这类题 · '+size,'edit')}
     </div>`}
     </div></details>`
@@ -118,21 +119,26 @@ function quizHelp(q,ans) {
     <div class="methodbody">${hint(m)}${worked(m)}</div></details>`
 }
 
+function nextReading(){
+  const pending=l=>!db.done.includes(l.id)
+  const last=db.started?plan.path.findIndex(l=>l.id===db.last):0
+  return plan.path.slice(last).find(pending)||plan.path.find(pending)
+}
 function topicIndex(){
+  if(view==='learn')return course.topics[db.chapter]?db.chapter:(nextReading()||plan.path[0]).m
   return course.topics[db.topic]?db.topic:lessons[db.last].m
 }
 function home(){
-  return Dashboard.home({course,db,index:topicIndex(),learning:view==='learn',button,done,bar})
+  return Dashboard.home({course,plan,next:nextReading(),db,index:topicIndex(),learning:view==='learn',button,done,bar})
 }
 function labIndex(){
   return back('home','学习首页')+`<section class="panel labintro">
-    <div><h1>互动实验室</h1><p>选一个知识点，先猜下一步，再播放验证。看懂后做几道自测题，优先复习错题。</p>
+    <div><h1>互动实验室</h1><p>选一个知识点，先猜下一步，再播放验证。每段演示都可以暂停，逐步查看状态变化。</p>
     ${primary('watch:'+db.last,db.started?'上次学到的知识点':'从第一个知识点开始','book')}</div>
     <img src="${course.labImage}" width="1536" height="1024" style="height:auto" alt="${course.labAlt}"></section>
     <div class="labindex">${modules.map(([name],i)=>`<section class="panel"><h2 class="row">${badge(i)}${name}</h2>
       ${ls(i).map(l=>{
-        const questions=qs(l.id),count=questions.filter(q=>done(q)&&!wrong(q)).length
-        return button('watch:'+l.id,`<span>${l.title}<small>${Lab.catalog.get(l.id).title} · 已答对 ${count}/${questions.length}</small></span>${icon('next')}`,'entry')
+        return button('watch:'+l.id,`<span>${l.title}<small>${Lab.catalog.get(l.id).title}</small></span>${icon('next')}`,'entry')
       }).join('')}</section>`).join('')}</div>`
 }
 function quickQuestions(id){
@@ -149,27 +155,38 @@ function quickQuestions(id){
 function lessonView(){
   const l=lessons[lid],m=l.m
   const target=session?.ref?'resume':guideReturn==='guide'?'backGuide':guideReturn
-  const label=activity(target)?'返回'+activity(target).title:{resume:'返回答题',backGuide:'返回题型带练',search:'返回搜索',labs:'返回互动实验室',learn:'返回专题学习',home:'练习首页'}[target]
-  const tools=session?.ref?'':Object.entries(course.activities||{}).map(([key,a])=>
-    a.lessons?.[lid]!=null?button(key+':'+a.lessons[lid],a.label,'textbtn',a.icon):'').join('')
-  const quick=session?.ref?button('resume','返回答题'):primary('quick','快速自测 · '+Math.min(3,qs(lid).length)+' 题','edit')
-  const demo=Lab.catalog.has(lid)?`<section class="lab" aria-label="互动演示">${Lab.start(lid,seq,labMode)}</section>
-    <div class="lablearn">${button('explain','看解题步骤','textbtn','book')}${tools}${quick}</div>`:''
+  const label=activity(target)?'返回'+activity(target).title:{resume:'返回答题',backGuide:'返回题型带练',search:'返回搜索',labs:'返回互动实验室',learn:'返回专题学习',home:'返回题库'}[target]
+  const pos=plan.path.indexOf(l),prev=plan.path[pos-1],next=plan.path[pos+1]
+  const missing=plan.path.find(x=>x!==l&&!db.done.includes(x.id))
+  const finish=next?'学完，下一节':missing?'学完，补上未学章节':'完成学习，进入题库'
+  const demo=Lab.catalog.has(lid)?`<section class="lab" aria-label="互动演示">${Lab.start(lid,seq,labMode)}</section>`:''
   return back(target,label)+`<div class="layout">
     <aside class="panel side"><h3 class="row">${badge(m)}${modules[m][0]}</h3>
-      <button type="button" class="mobile-catalog" aria-expanded="false" aria-controls="topic-list" data-do="catalog">${icon('list')}${modules[m][0]} · 目录与资料${icon('down',16)}</button>
+      <button type="button" class="mobile-catalog" aria-expanded="false" aria-controls="topic-list" data-do="catalog">${icon('list')}${modules[m][0]} · 本章目录${icon('down',16)}</button>
       <div id="topic-list">
       ${ls(m).map(x=>button('lesson:'+x.id,x.title+icon(db.done.includes(x.id)?'check':'next',16),'lessonItem '+(x.id===lid?'chosen':''))).join('')}
-      ${Library.reading(course,m)}
+      ${button('learn','全部章节','textbtn','list')}
       </div>
     </aside>
-    <article class="panel"><div class="line responsive"><h1>${l.title}</h1>
-      <span class="tag">${db.done.includes(lid)?'已学完':qs(lid).length+' 道配套题'}</span></div>
-      <p class="tip">${esc(l.tip)}</p>${demo}
+    <article class="panel">
+      <div class="line"><small>第 ${pos+1} / ${plan.path.length} 节　·　${modules[m][0]}</small>
+      ${db.done.includes(lid)?'<span class="tag">已学完</span>':''}</div>
+      <h1>${l.title}</h1>
+      <p>${esc(plan.leads?.[lid]||modules[m][1])}</p>
+      <p class="tip">${esc(l.tip)}</p>
       <ol>${l.steps.map(x=>'<li>'+esc(x)+'</li>').join('')}</ol>
-      <div class="example"><b>举个例子</b>${esc(l.example)}</div>
-      <h2 id="explain">这类题怎么做</h2>${methodsOf(lid).map((m,i)=>methodCard(m,'lesson',i===0)).join('')}
-      <div class="actions">${session?.ref?primary('resume','返回答题'):button('mark',db.done.includes(lid)?'取消学完':'标记学完','btn','check')+primary('related','学完，做配套题','edit')}</div>
+      ${methodsOf(lid).some(x=>l.example===x.example+' '+x.solution)?'':'<div class="example"><b>举个例子</b>'+esc(l.example)+'</div>'}
+      <h2>这类题怎么做</h2>${methodsOf(lid).map((m,i)=>methodCard(m,'lesson',i===0)).join('')}
+      ${demo}
+      ${session?.ref?primary('resume','返回答题'):`
+      <div class="reading-end">
+        ${next?'下一节　'+next.title:missing?'待补学　'+missing.title:'全课最后一节 · 接下来可以按题型练习'}
+        <div class="actions">
+          ${prev?button('lesson:'+prev.id,'上一节','textbtn','back'):''}
+          ${button('mark',db.done.includes(lid)?'取消学完':'标记学完','btn','check')}
+          ${primary('advance',finish,'next')}
+        </div>
+      </div>`}
     </article></div>`
 }
 
@@ -246,7 +263,7 @@ function code(){return ProgressCode.encode(course,db)}
 function restore(v,quiet=false){
  const data=ProgressCode.decode(course,v)
  if(data){
-   Object.assign(db,data)
+   Object.assign(db,data,{chapter:lessons[data.last].m})
    if(!quiet){save();render(false)}
  }
  if(!quiet)$('#msg').textContent=data?'进度已恢复':'进度码无效，请检查学科和内容是否完整。'
@@ -302,8 +319,9 @@ function loadRoute(){
   else if(id==='library'||id==='search')view=id
   else if(page==='read' && /^\d+$/.test(number) && lessons[number]){
     session=null
-    guideReturn='home'
+    guideReturn='learn'
     lid=Number(number)
+    rememberLesson()
     labMode=undefined
     seq=0
     view='read'
@@ -343,8 +361,13 @@ function render(top){
  if(view==='search')$('#term').focus()
  if(view==='guide' && openGuide && top) $('#guideResults details[open]')?.scrollIntoView({block:'start'})
 }
+function rememberLesson(){
+ db.chapter=lessons[lid].m;db.last=lid;db.started=true;save()
+}
 function openLesson(i,sequence=0,mode){
- lid=i;db.topic=lessons[i].m;db.last=i;db.started=true;save();seq=sequence;labMode=mode
+ lid=i
+ if(!session?.ref)rememberLesson()
+ seq=sequence;labMode=mode
  go('read')
 }
 function marked(){if(!db.done.includes(lid))db.done.push(lid);save()}
@@ -390,7 +413,6 @@ function act(cmd){
  }
  case 'watch':guideReturn='labs';openLesson(i);$('.lab')?.scrollIntoView({block:'start'});break
  case 'quick':begin(quickQuestions(lid),'read',lid);break
- case 'explain':$('#explain').scrollIntoView({block:'start'});break
  case 'fromGuide':guideReturn='guide';openGuide=v;openLesson(byMethod.get(v).lesson);break
  case 'backGuide':go('guide');break
  case 'clearGuide':showGuide();break
@@ -403,9 +425,16 @@ function act(cmd){
    }
    break
  case 'dark':dark=!dark;writeSetting('theme',dark?'dark':'light');header();break
- case 'topic':db.topic=i;save();render(false);break
+ case 'topic':db[view==='learn'?'chapter':'topic']=i;save();render(false);break
  case 'topicGuide':guideModule=topicIndex();guideTerm=openGuide='';go('guide');break
- case 'continue':{let l=lessons[db.last];if(db.done.includes(l.id)&&qs(l.id).some(q=>!done(q)))begin(qs(l.id).filter(q=>!done(q)),'read',l.id);else openLesson(!db.done.includes(l.id)?l.id:lessons.find(x=>!db.done.includes(x.id))?.id??0);break}
+ case 'continue':openLesson((nextReading()||plan.path[0]).id);break
+ case 'advance':{
+   marked()
+   const next=plan.path[plan.path.indexOf(lessons[lid])+1]||nextReading()
+   if(next){guideReturn='learn';openLesson(next.id)}
+   else act('practice')
+   break
+ }
  case 'lesson':if(view==='quiz')session=null;openLesson(i,0,activity()?.lessonMode?.(i));break
  case 'activityQuiz':if(activity()?.questions)begin(bank.filter(activity().questions));break
  case 'mark':if(db.done.includes(lid)){db.done=db.done.filter(x=>x!==lid);save()}else marked();render(false);break

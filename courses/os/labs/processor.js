@@ -7,7 +7,7 @@
       return width<=0?'':`<span class="${tones[job]}" style="left:${100*start/total}%;width:${100*width/total}%">${name==='运行'?job+1:'ABC'[job]}</span>`
     }).join('')}<i style="left:${100*t/total}%"></i></div></div>`
   }
-  register([4],'第 26 题 · 两台设备如何配合',['抢占','非抢占','单道'],v=>{
+  register([4],'两台设备如何配合',['抢占','非抢占','单道'],v=>{
     const [cpu,io]=[
       [[[0,30,0],[30,70,1],[70,80,0],[80,100,1],[100,120,2],[130,140,1],[170,190,2]],[[30,70,0],[100,130,1],[130,170,2]]],
       [[[0,30,0],[30,90,1],[90,100,0],[100,120,2],[120,130,1],[160,180,2]],[[30,70,0],[90,120,1],[120,160,2]]],
@@ -26,7 +26,7 @@
         t===total?`总用时 ${t} ms，CPU 忙 150 ms，空闲 ${t-150} ms。`:`${detail}${t}～${times[i+1]} ms，CPU ${current(cpu)}，I/O ${current(io)}。`)
     })
   })
-  register([5,6,7],'调度 19 · 逐步追踪就绪队列',['FCFS','SJF','RR','优先级'],v=>{
+  register([5,6,7],'逐步追踪就绪队列',['FCFS','SJF','RR','优先级'],v=>{
     const burst=[10,1,2,1,5], priority=[3,1,3,4,2], left=burst.slice(),queue=[0,1,2,3,4],end=[],segments=[],frames=[]
     if(v===1)queue.sort((a,b)=>burst[a]-burst[b])
     if(v===3)queue.sort((a,b)=>priority[a]-priority[b])
@@ -34,7 +34,7 @@
     function record(note){
       const avg=arr=>(arr.reduce((n,x)=>n+x,0)/5).toFixed(2)
       frames.push(frame('时刻 '+time,
-        '<small>服务量 10、1、2、1、5　·　'+['按入队顺序','按服务量升序','时间片 1','优先级 3、1、3、4、2，小者优先'][v]+'</small>'+
+        '<small>P1～P5 的服务量依次为 10、1、2、1、5　·　'+['按入队顺序','按服务量升序','时间片 1','优先级 3、1、3、4、2，小者优先'][v]+'</small>'+
         lane('运行',segments,19,time)+
         '<small>就绪队列 · 括号内为剩余量</small>'+chips(queue.length?queue.map(j=>'P'+(j+1)+' ('+left[j]+')'):['队列为空'],0)+
         '<small>完成时刻 · 按 P1 至 P5 排列</small>'+chips(burst.map((_,j)=>end[j]||'–'))+

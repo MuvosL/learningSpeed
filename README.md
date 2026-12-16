@@ -6,22 +6,24 @@
 
 期末周，几门课挤在一起，翻开几百页课件，最难的常常是决定先看哪一页。有时明明记得公式，换个问法就不知道从哪一步开始。做这个站点，就是希望大家带着一道不会的题进来，能找到对应的知识点，看懂解题过程，再独立做出一道同类题。
 
-你可以按老师划的范围逐章复习，也可以按 `/` 搜一个卡住你的词，比如「页面置换」「候选码」或「子网划分」。每门课都按专题整理了知识点、解题步骤和练习题，方便把有限的时间留给最需要补的地方。
+选课后先进入「学习」。每节课会交代背景、讲清知识点，再用例子演示解题步骤和检查方法。直接点「学完，下一节」就能跨章学习，不需要对照讲义。中途离开后，「继续学习」会回到未学完的课节。
+
+学完后进入「题库」，按题型练习或打开全部题目。想跳过熟悉的内容，可以从章节目录选课，也可以按 `/` 搜索关键词。
 
 ## 今天想复习哪门课？
 
 | 课程 | 可以从这些重点开始 | 动手练一练 |
 | --- | --- | --- |
-| [数据库](https://muvosl.github.io/learningSpeed/#/database/home) | E-R 图、关系代数、SQL、函数依赖与规范化 | [写一条 SQL，运行后核对结果](https://muvosl.github.io/learningSpeed/#/database/sql) |
-| [操作系统](https://muvosl.github.io/learningSpeed/#/os/home) | 进程调度、同步与死锁、页面置换、磁盘与文件管理 | [跟着演示推一遍算法](https://muvosl.github.io/learningSpeed/#/os/labs) |
-| [计算机网络](https://muvosl.github.io/learningSpeed/#/network/home) | 交换机转发、子网划分、路由更新 | [从 2026 年原卷第 1 题开始](https://muvosl.github.io/learningSpeed/#/network/paper/1) |
-| [信息安全概论](https://muvosl.github.io/learningSpeed/#/security/home) | 密码体制、密钥交换、访问控制与案例分析 | [进入考前演练](https://muvosl.github.io/learningSpeed/#/security/workshop/0) |
+| [数据库](https://muvosl.github.io/learningSpeed/#/database/learn) | E-R 图、关系代数、SQL、函数依赖与规范化 | [写一条 SQL，运行后核对结果](https://muvosl.github.io/learningSpeed/#/database/sql) |
+| [操作系统](https://muvosl.github.io/learningSpeed/#/os/learn) | 进程调度、同步与死锁、页面置换、磁盘与文件管理 | [跟着演示推一遍算法](https://muvosl.github.io/learningSpeed/#/os/labs) |
+| [计算机网络](https://muvosl.github.io/learningSpeed/#/network/learn) | 交换机转发、子网划分、路由更新 | [从 2026 年原卷第 1 题开始](https://muvosl.github.io/learningSpeed/#/network/paper/1) |
+| [信息安全概论](https://muvosl.github.io/learningSpeed/#/security/learn) | 密码体制、密钥交换、访问控制与案例分析 | [进入考前演练](https://muvosl.github.io/learningSpeed/#/security/workshop/0) |
 
 ## 如果只剩半小时
 
 1. **用 5 分钟找薄弱点。** 对照考试范围选一个专题，先做两道题。记下自己卡在了读题、选方法还是计算。
-2. **用 10 分钟弄懂关键一步。** 打开「学习」看题型带练。遇到算法题，先暂停演示，自己猜下一步，再播放核对。
-3. **用 10 分钟独立做同类题。** 回到「练习」，换一道题从头做。能说清为什么选这个方法，再往下走。
+2. **用 10 分钟弄懂关键一步。** 打开「学习」，先看本章考点，再顺着例子推一遍。遇到算法题，先暂停演示，自己猜下一步，再播放核对。
+3. **用 10 分钟独立做同类题。** 切到「题库」，换一道题从头做。能说清为什么选这个方法，再往下走。
 4. **留 5 分钟订正。** 打开「错题本」，遮住答案重新推一遍。下次复习可以直接从还没订正的题开始。
 
 比如复习页面置换时，可以把同一串页面访问序列分别用 FIFO 和 LRU 算一遍。每次命中时停一下，想想这次访问会不会改变下一次被换出的页面。弄清两种算法分别看的是「什么时候装入」和「最近什么时候用过」，再做变式题就有了判断依据。
